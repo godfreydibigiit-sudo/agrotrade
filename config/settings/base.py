@@ -35,6 +35,7 @@ ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='', cast=Csv())
 # =============================================================================
 
 DJANGO_APPS = [
+    'jazzmin',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -60,6 +61,159 @@ LOCAL_APPS = [
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
+
+# =============================================================================
+# JAZZMIN SETTINGS - Modern SaaS Admin Dashboard
+# =============================================================================
+
+JAZZMIN_SETTINGS = {
+    # Site branding
+    "site_title": "AgroTrade Admin",
+    "site_header": "AgroTrade",
+    "site_brand": "AgroTrade",
+    "site_logo": None,  # Add path to logo if available: "images/logo.svg"
+    "site_logo_classes": "img-circle",
+    "site_icon": None,
+    "welcome_sign": "Welcome to AgroTrade Administration",
+    "copyright": "AgroTrade Ltd",
+    
+    # Search
+    "search_model": ["users.User", "products.Product", "orders.Order"],
+    
+    # User avatar
+    "user_avatar": None,
+    
+    ############
+    # Top Menu #
+    ############
+    "topmenu_links": [
+        # URL that gets reversed
+        {"name": "Home", "url": "admin:index", "permissions": ["auth.view_user"]},
+        # External URL that opens in a new window
+        {"name": "View Site", "url": "core:home", "new_window": True},
+        # Model admin to link to
+        {"model": "users.User"},
+        # App with dropdown menu
+        {"app": "products"},
+    ],
+    
+    #############
+    # User Menu #
+    #############
+    "usermenu_links": [
+        {"name": "View Site", "url": "core:home", "new_window": True},
+        {"model": "users.user"},
+    ],
+    
+    #############
+    # Side Menu #
+    #############
+    "show_sidebar": True,
+    "navigation_expanded": True,
+    "hide_apps": [],
+    "hide_models": [],
+    
+    # Custom icons for side menu apps
+    "icons": {
+        # Django default apps
+        "auth": "fas fa-users-cog",
+        "auth.user": "fas fa-user",
+        "auth.Group": "fas fa-users",
+        "admin.LogEntry": "fas fa-history",
+        "sessions.Session": "fas fa-clock",
+        "contenttypes.ContentType": "fas fa-cubes",
+        
+        # AgroTrade apps
+        "users": "fas fa-users",
+        "users.User": "fas fa-user-circle",
+        "users.FarmerProfile": "fas fa-tractor",
+        "users.BusinessProfile": "fas fa-building",
+        "products": "fas fa-boxes",
+        "products.Category": "fas fa-tags",
+        "products.Product": "fas fa-box",
+        "products.Harvest": "fas fa-seedling",
+        "orders": "fas fa-shopping-cart",
+        "orders.Order": "fas fa-clipboard-list",
+        "orders.OrderItem": "fas fa-list-ol",
+        "payments": "fas fa-credit-card",
+        "payments.Payment": "fas fa-money-bill-wave",
+        "notifications": "fas fa-bell",
+        "notifications.Notification": "fas fa-envelope",
+        "reports": "fas fa-chart-bar",
+        "core": "fas fa-cog",
+    },
+    
+    # Custom icons for specific models
+    "default_icon_parents": "fas fa-chevron-circle-right",
+    "default_icon_children": "fas fa-circle",
+    
+    #################
+    # Related Modal #
+    #################
+    "related_modal_active": True,
+    
+    #############
+    # UI Tweaks #
+    #############
+    "custom_css": None,
+    "custom_js": None,
+    "use_google_fonts_cdn": True,
+    "show_ui_builder": False,
+    
+    ###############
+    # Change view #
+    ###############
+    "changeform_format": "horizontal_tabs",
+    "changeform_format_overrides": {
+        "users.user": "collapsible",
+        "users.businessprofile": "vertical_tabs",
+    },
+    
+    # Language chooser
+    "language_chooser": False,
+}
+
+# =============================================================================
+# JAZZMIN UI TWEAKS - Visual Customization
+# =============================================================================
+
+JAZZMIN_UI_TWEAKS = {
+    # Theme
+    "navbar_small_text": False,
+    "footer_small_text": False,
+    "body_small_text": False,
+    "brand_small_text": False,
+    "brand_colour": "navbar-dark",
+    "accent": "accent-teal",
+    "navbar": "navbar-dark",
+    "no_navbar_border": False,
+    "navbar_fixed": True,
+    "layout_boxed": False,
+    "footer_fixed": False,
+    "sidebar_fixed": True,
+    "sidebar": "sidebar-dark-teal",
+    "sidebar_nav_small_text": False,
+    "sidebar_disable_expand": False,
+    "sidebar_nav_child_indent": True,
+    "sidebar_nav_compact_style": False,
+    "sidebar_nav_legacy_style": False,
+    "sidebar_nav_flat_style": False,
+    "theme": "default",
+    "dark_mode_theme": None,
+    "button_classes": {
+        "primary": "btn-outline-primary",
+        "secondary": "btn-outline-secondary",
+        "info": "btn-info",
+        "warning": "btn-warning",
+        "danger": "btn-danger",
+        "success": "btn-success",
+    },
+    "actions_sticky_top": True,
+
+    # Custom CSS & JS
+    "custom_css": "css/admin-custom.css",
+    "custom_js": "js/admin-custom.js",
+}
 
 # =============================================================================
 # MIDDLEWARE CONFIGURATION
