@@ -1,0 +1,285 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order {{ order.order_number }}{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb" style="font-size: 0.875rem;">
+        <li class="breadcrumb-item"><a href="{% url 'orders:order_list' %}" style="color: #0D9488; text-decoration: none;">Orders</a></li>
+        <li class="breadcrumb-item active" style="color: #64748B;">{{ order.order_number }}</li>
+    </ol>
+</nav>
+
+<!-- Order Header -->
+<div class="card border-0 shadow-sm mb-4" style="border-radius: 16px;">
+    <div class="card-body p-4">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h4 class="fw-bold mb-1" style="color: #1E293B;">
+                    Order #{{ order.order_number }}
+                </h4>
+                <p class="mb-0" style="color: #64748B; font-size: 0.9375rem;">
+                    Placed on {{ order.created_at|date:"F d, Y \a\t h:i A" }}
+                </p>
+            </div>
+            <div class="col-md-6 text-md-end mt-3 mt-md-0">
+                {% include 'orders/_status_badge.html' with status=order.status %}
+                <span class="badge ms-2" style="background: {% if order.is_input_order %}#DBEAFE; color: #1E40AF;{% else %}#D1FAE5; color: #065F46;{% endif %}">
+                    {{ order.get_order_type_display }}
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Order Timeline -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm" style="border-radius: 16px;">
+            <div class="card-header bg-white border-0 p-4">
+                <h6 class="fw-bold mb-0" style="color: #1E293B;">
+                    <i class="fas fa-clock me-2" style="color: #0D9488;"></i>Order Progress
+                </h6>
+            </div>
+            <div class="card-body pt-0">
+                <div class="order-timeline">
+                    <div class="timeline-item {% if order.created_at %}completed{% endif %}">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">Order Placed</div>
+                            <div class="timeline-date">{{ order.created_at|date:"M d, Y h:i A" }}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item {% if order.confirmed_at %}completed{% elif order.can_be_confirmed %}active{% endif %}">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">Confirmed</div>
+                            {% if order.confirmed_at %}
+                            <div class="timeline-date">{{ order.confirmed_at|date:"M d, Y h:i A" }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item {% if order.processed_at %}completed{% elif order.can_be_processed %}active{% endif %}">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">Processing</div>
+                            {% if order.processed_at %}
+                            <div class="timeline-date">{{ order.processed_at|date:"M d, Y h:i A" }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item {% if order.delivered_at %}completed{% elif order.can_be_delivered %}active{% endif %}">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">Delivered</div>
+                            {% if order.delivered_at %}
+                            <div class="timeline-date">{{ order.delivered_at|date:"M d, Y h:i A" }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item {% if order.completed_at %}completed{% elif order.can_be_completed %}active{% endif %}">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">Completed</div>
+                            {% if order.completed_at %}
+                            <div class="timeline-date">{{ order.completed_at|date:"M d, Y h:i A" }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    {% if order.status == 'CANCELLED' %}
+                    <div class="timeline-item cancelled">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-title text-danger">Cancelled</div>
+                            <div class="timeline-date">{{ order.cancelled_at|date:"M d, Y h:i A" }}</div>
+                            {% if order.cancellation_reason %}
+                            <small class="text-muted">{{ order.cancellation_reason }}</small>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Action Buttons -->
+        {% if order.is_active_order %}
+        <div class="card border-0 shadow-sm mt-3" style="border-radius: 16px;">
+            <div class="card-body p-3">
+                <h6 class="fw-bold mb-3" style="color: #1E293B;">Actions</h6>
+                
+                {% if is_seller and order.can_be_confirmed %}
+                <a href="{% url 'orders:confirm_order' order.order_number %}" 
+                   class="btn btn-success w-100 mb-2" style="border-radius: 10px;">
+                    <i class="fas fa-check me-2"></i>Confirm Order
+                </a>
+                {% endif %}
+                
+                {% if is_seller and order.can_be_processed %}
+                <form method="post" action="{% url 'orders:process_order' order.order_number %}" class="mb-2">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary w-100" style="background: #0D9488; border-color: #0D9488; border-radius: 10px;">
+                        <i class="fas fa-cog me-2"></i>Mark as Processing
+                    </button>
+                </form>
+                {% endif %}
+                
+                {% if is_seller and order.can_be_delivered %}
+                <form method="post" action="{% url 'orders:deliver_order' order.order_number %}" class="mb-2">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary w-100" style="border-radius: 10px;">
+                        <i class="fas fa-truck me-2"></i>Mark as Delivered
+                    </button>
+                </form>
+                {% endif %}
+                
+                {% if is_buyer and order.can_be_completed %}
+                <form method="post" action="{% url 'orders:complete_order' order.order_number %}" class="mb-2">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success w-100" style="border-radius: 10px;">
+                        <i class="fas fa-check-double me-2"></i>Confirm Receipt & Complete
+                    </button>
+                </form>
+                {% endif %}
+                
+                {% if order.can_be_cancelled %}
+                <a href="{% url 'orders:cancel_order' order.order_number %}" 
+                   class="btn btn-outline-danger w-100" style="border-radius: 10px;"
+                   data-confirm="Are you sure you want to cancel this order?">
+                    <i class="fas fa-times me-2"></i>Cancel Order
+                </a>
+                {% endif %}
+                
+                {% if is_buyer and order.status == 'CONFIRMED' %}
+                <a href="{% url 'payments:process_payment' order.order_number %}" 
+                   class="btn w-100 mt-2" style="background: #0D9488; color: #FFFFFF; border-radius: 10px;">
+                    <i class="fas fa-credit-card me-2"></i>Make Payment (TZS {{ order.total_amount|floatformat:0 }})
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Order Details -->
+    <div class="col-lg-8">
+        <!-- Items -->
+        <div class="card border-0 shadow-sm mb-4" style="border-radius: 16px;">
+            <div class="card-header bg-white border-0 p-4">
+                <h6 class="fw-bold mb-0" style="color: #1E293B;">
+                    <i class="fas fa-box me-2" style="color: #0D9488;"></i>Order Items
+                </h6>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Unit Price</th>
+                                <th>Quantity</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in order.items.all %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        {% if item.product and item.product.image %}
+                                        <img src="{{ item.product.image.url }}" alt="{{ item.item_name }}" 
+                                             style="width: 48px; height: 48px; border-radius: 8px; object-fit: cover;">
+                                        {% elif item.harvest and item.harvest.image %}
+                                        <img src="{{ item.harvest.image.url }}" alt="{{ item.item_name }}" 
+                                             style="width: 48px; height: 48px; border-radius: 8px; object-fit: cover;">
+                                        {% else %}
+                                        <div style="width: 48px; height: 48px; background: #F1F5F9; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                                            <i class="fas fa-box text-muted"></i>
+                                        </div>
+                                        {% endif %}
+                                        <div>
+                                            <strong style="color: #1E293B;">{{ item.item_name }}</strong>
+                                            <small class="d-block text-muted">{{ item.item_type }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>TZS {{ item.unit_price|floatformat:0 }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td style="font-weight: 600;">TZS {{ item.subtotal|floatformat:0 }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="3" class="text-end fw-bold">Total:</td>
+                                <td style="font-weight: 700; font-size: 1.125rem; color: #0F766E;">TZS {{ order.total_amount|floatformat:0 }}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Parties & Notes -->
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm h-100" style="border-radius: 16px;">
+                    <div class="card-body p-4">
+                        <h6 class="fw-bold mb-3" style="color: #1E293B;">
+                            <i class="fas fa-user me-2" style="color: #0D9488;"></i>
+                            {{ is_buyer|yesno:'Seller,Buyer' }}
+                        </h6>
+                        <div class="d-flex align-items-center gap-3">
+                            <div style="width: 48px; height: 48px; background: #0D9488; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #FFFFFF; font-weight: 600;">
+                                {% if is_buyer %}
+                                {{ order.seller.first_name|first|upper }}{{ order.seller.last_name|first|upper }}
+                                {% else %}
+                                {{ order.buyer.first_name|first|upper }}{{ order.buyer.last_name|first|upper }}
+                                {% endif %}
+                            </div>
+                            <div>
+                                <strong style="color: #1E293B;">
+                                    {% if is_buyer %}{{ order.seller.get_full_name }}{% else %}{{ order.buyer.get_full_name }}{% endif %}
+                                </strong>
+                                <small class="d-block text-muted">
+                                    {% if is_buyer %}{{ order.seller.phone_number }}{% else %}{{ order.buyer.phone_number }}{% endif %}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm h-100" style="border-radius: 16px;">
+                    <div class="card-body p-4">
+                        <h6 class="fw-bold mb-3" style="color: #1E293B;">
+                            <i class="fas fa-sticky-note me-2" style="color: #0D9488;"></i>Notes
+                        </h6>
+                        {% if order.buyer_notes %}
+                        <p class="mb-2" style="color: #64748B; font-size: 0.9375rem;">
+                            <strong>Buyer:</strong> {{ order.buyer_notes }}
+                        </p>
+                        {% endif %}
+                        {% if order.seller_notes %}
+                        <p class="mb-0" style="color: #64748B; font-size: 0.9375rem;">
+                            <strong>Seller:</strong> {{ order.seller_notes }}
+                        </p>
+                        {% endif %}
+                        {% if not order.buyer_notes and not order.seller_notes %}
+                        <p class="text-muted mb-0">No notes added.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

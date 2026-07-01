@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Payment Successful{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-5 text-center">
+        <div class="card border-0 shadow-sm" style="border-radius: 16px; overflow: hidden;">
+            <div class="p-5" style="background: #D1FAE5;">
+                <div style="width: 80px; height: 80px; background: #10B981; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+                    <i class="fas fa-check fa-3x text-white"></i>
+                </div>
+                <h4 class="fw-bold" style="color: #065F46;">Payment Successful!</h4>
+                <p class="mb-0" style="color: #065F46;">Your payment has been processed</p>
+            </div>
+            
+            <div class="card-body p-4">
+                <div class="mb-4 p-3" style="background: #F8FAFC; border-radius: 12px;">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span style="color: #64748B;">Transaction ID:</span>
+                        <strong>{{ payment.transaction_id }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span style="color: #64748B;">Amount Paid:</span>
+                        <strong style="color: #0F766E;">TZS {{ payment.amount|floatformat:0 }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span style="color: #64748B;">Order:</span>
+                        <strong>{{ payment.order.order_number }}</strong>
+                    </div>
+                </div>
+                
+                <div class="d-flex gap-2">
+                    <a href="{% url 'orders:order_detail' payment.order.order_number %}" 
+                       class="btn btn-primary flex-grow-1" style="background: #0D9488; border-color: #0D9488; border-radius: 10px;">
+                        <i class="fas fa-eye me-2"></i>View Order
+                    </a>
+                    <a href="{% url 'core:dashboard' %}" 
+                       class="btn btn-outline-primary" style="border-radius: 10px;">
+                        <i class="fas fa-home me-2"></i>Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

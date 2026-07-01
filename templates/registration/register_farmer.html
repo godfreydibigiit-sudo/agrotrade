@@ -1,0 +1,189 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block title %}Register as Farmer{% endblock %}
+
+{% block content_full %}
+<div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #F0FDF4 0%, #F8FAFC 50%, #FFFFFF 100%); padding: 2rem;">
+    <div class="w-100" style="max-width: 600px;">
+        <!-- Card -->
+        <div class="bg-white shadow-lg border-0" style="border-radius: 20px; overflow: hidden;">
+            <!-- Header -->
+            <div class="text-center p-4" style="background: linear-gradient(135deg, #0D9488, #0F766E);">
+                <i class="fas fa-tractor fa-3x mb-3" style="color: rgba(255,255,255,0.9);"></i>
+                <h3 class="fw-bold text-white mb-1">Join as a Farmer</h3>
+                <p class="text-white opacity-75 mb-0" style="font-size: 0.9375rem;">
+                    Access quality inputs and sell your harvest directly
+                </p>
+            </div>
+            
+            <!-- Form -->
+            <div class="p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    {% if form.errors %}
+                    <div class="alert alert-danger border-0 mb-4" style="background: #FEE2E2; color: #991B1B; border-radius: 10px; font-size: 0.875rem;">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        Please correct the errors below.
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Personal Information -->
+                    <h6 class="fw-bold mb-3" style="color: #1E293B; font-size: 0.9375rem;">
+                        <i class="fas fa-user me-2" style="color: #0D9488;"></i>Personal Information
+                    </h6>
+                    
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.first_name.id_for_label }}" class="form-label" style="font-weight: 500; font-size: 0.875rem; color: #1E293B;">
+                                First Name *
+                            </label>
+                            {{ form.first_name }}
+                            {% if form.first_name.errors %}
+                            <small class="text-danger">{{ form.first_name.errors|striptags }}</small>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.last_name.id_for_label }}" class="form-label" style="font-weight: 500; font-size: 0.875rem; color: #1E293B;">
+                                Last Name *
+                            </label>
+                            {{ form.last_name }}
+                            {% if form.last_name.errors %}
+                            <small class="text-danger">{{ form.last_name.errors|striptags }}</small>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.email.id_for_label }}" class="form-label" style="font-weight: 500; font-size: 0.875rem; color: #1E293B;">
+                            Email Address *
+                        </label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                        <small class="text-danger">{{ form.email.errors|striptags }}</small>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.phone_number.id_for_label }}" class="form-label" style="font-weight: 500; font-size: 0.875rem; color: #1E293B;">
+                                Phone Number *
+                            </label>
+                            {{ form.phone_number }}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.location.id_for_label }}" class="form-label" style="font-weight: 500; font-size: 0.875rem; color: #1E293B;">
+                                Location *
+                            </label>
+                            {{ form.location }}
+                        </div>
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <!-- Farm Information -->
+                    <h6 class="fw-bold mb-3" style="color: #1E293B; font-size: 0.9375rem;">
+                        <i class="fas fa-leaf me-2" style="color: #0D9488;"></i>Farm Information
+                    </h6>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.farm_name.id_for_label }}" class="form-label" style="font-weight: 500; font-size: 0.875rem; color: #1E293B;">
+                            Farm Name
+                        </label>
+                        {{ form.farm_name }}
+                    </div>
+                    
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-7">
+                            <label for="{{ form.farm_size.id_for_label }}" class="form-label" style="font-weight: 500; font-size: 0.875rem; color: #1E293B;">
+                                Farm Size
+                            </label>
+                            {{ form.farm_size }}
+                        </div>
+                        <div class="col-md-5">
+                            <label for="{{ form.farm_size_unit.id_for_label }}" class="form-label" style="font-weight: 500; font-size: 0.875rem; color: #1E293B;">
+                                Unit
+                            </label>
+                            {{ form.farm_size_unit }}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.crops_grown.id_for_label }}" class="form-label" style="font-weight: 500; font-size: 0.875rem; color: #1E293B;">
+                            Crops You Grow
+                        </label>
+                        {{ form.crops_grown }}
+                        <small class="form-text">Separate crops with commas (e.g., Maize, Rice, Beans)</small>
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <!-- Security -->
+                    <h6 class="fw-bold mb-3" style="color: #1E293B; font-size: 0.9375rem;">
+                        <i class="fas fa-lock me-2" style="color: #0D9488;"></i>Security
+                    </h6>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.password1.id_for_label }}" class="form-label" style="font-weight: 500; font-size: 0.875rem; color: #1E293B;">
+                            Password *
+                        </label>
+                        {{ form.password1 }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.password2.id_for_label }}" class="form-label" style="font-weight: 500; font-size: 0.875rem; color: #1E293B;">
+                            Confirm Password *
+                        </label>
+                        {{ form.password2 }}
+                    </div>
+                    
+                    <!-- Terms -->
+                    <div class="form-check mb-4">
+                        {{ form.terms_agreement }}
+                    </div>
+                    
+                    <button type="submit" class="btn w-100 py-2 mb-3" 
+                            style="background: #0D9488; color: #FFFFFF; border-radius: 10px; font-weight: 600; transition: all 0.2s;">
+                        <i class="fas fa-user-plus me-2"></i>Create Farmer Account
+                    </button>
+                    
+                    <div class="text-center">
+                        <span style="color: #64748B; font-size: 0.875rem;">Already have an account?</span>
+                        <a href="{% url 'users:login' %}" 
+                           style="color: #0D9488; font-weight: 600; font-size: 0.875rem; text-decoration: none;">
+                            Sign in
+                        </a>
+                        <br>
+                        <span style="color: #64748B; font-size: 0.875rem;">Register as a</span>
+                        <a href="{% url 'users:register_business' %}" 
+                           style="color: #0D9488; font-weight: 600; font-size: 0.875rem; text-decoration: none;">
+                            Business Owner
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    input, select, textarea {
+        border: 1px solid #E2E8F0 !important;
+        border-radius: 10px !important;
+        padding: 0.625rem 0.875rem !important;
+        font-size: 0.9375rem !important;
+        transition: all 0.2s !important;
+    }
+    input:focus, select:focus, textarea:focus {
+        border-color: #0D9488 !important;
+        box-shadow: 0 0 0 0.2rem rgba(13,148,136,0.1) !important;
+    }
+    .form-check-input {
+        width: 18px !important;
+        height: 18px !important;
+        accent-color: #0D9488;
+    }
+</style>
+{% endblock %}

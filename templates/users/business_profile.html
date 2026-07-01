@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ profile.business_name }} - Business Profile{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm" style="border-radius: 16px; overflow: hidden;">
+            <div class="text-center p-4" style="background: linear-gradient(135deg, #0F766E, #0D9488);">
+                {% if profile.profile_picture %}
+                <img src="{{ profile.profile_picture.url }}" alt="Logo" 
+                     style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 4px solid rgba(255,255,255,0.3);">
+                {% else %}
+                <div style="width: 100px; height: 100px; border-radius: 50%; background: rgba(255,255,255,0.2); display: inline-flex; align-items: center; justify-content: center; font-size: 2.5rem; color: #FFFFFF; border: 4px solid rgba(255,255,255,0.3);">
+                    <i class="fas fa-building"></i>
+                </div>
+                {% endif %}
+                <h4 class="text-white fw-bold mt-3 mb-1">{{ profile.business_name }}</h4>
+                <p class="text-white opacity-75 mb-0">
+                    {% if profile.is_verified %}
+                    <i class="fas fa-check-circle me-1"></i>Verified Business
+                    {% else %}
+                    <i class="fas fa-clock me-1"></i>Pending Verification
+                    {% endif %}
+                </p>
+            </div>
+            <div class="card-body p-4">
+                <div class="mb-3">
+                    <small class="text-muted d-block">License Number</small>
+                    <strong>{{ profile.business_license_number }}</strong>
+                </div>
+                <div class="mb-3">
+                    <small class="text-muted d-block">Business Type</small>
+                    <strong>{{ profile.business_type }}</strong>
+                </div>
+                <div class="mb-3">
+                    <small class="text-muted d-block">Address</small>
+                    <strong>{{ profile.business_address }}</strong>
+                </div>
+                <a href="{% url 'users:business_profile_edit' %}" class="btn btn-outline-primary w-100" style="border-radius: 10px;">
+                    <i class="fas fa-edit me-2"></i>Edit Profile
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-8">
+        <div class="row g-3 mb-4">
+            <div class="col-4">
+                <div class="card border-0 shadow-sm text-center" style="border-radius: 12px;">
+                    <div class="card-body p-3">
+                        <div style="font-size: 1.5rem; font-weight: 700; color: #0D9488;">{{ profile.active_products_count }}</div>
+                        <small style="color: #64748B;">Products</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="card border-0 shadow-sm text-center" style="border-radius: 12px;">
+                    <div class="card-body p-3">
+                        <div style="font-size: 1.5rem; font-weight: 700; color: #10B981;">{{ profile.total_sales_count }}</div>
+                        <small style="color: #64748B;">Sales</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="card border-0 shadow-sm text-center" style="border-radius: 12px;">
+                    <div class="card-body p-3">
+                        <div style="font-size: 1.5rem; font-weight: 700; color: #F59E0B;">{{ profile.low_stock_products_count }}</div>
+                        <small style="color: #64748B;">Low Stock</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card border-0 shadow-sm" style="border-radius: 16px;">
+            <div class="card-header bg-white border-0 p-4">
+                <h6 class="fw-bold mb-0" style="color: #1E293B;">Recent Products</h6>
+            </div>
+            <div class="card-body pt-0">
+                {% if active_products %}
+                    {% for product in active_products %}
+                    <div class="d-flex justify-content-between align-items-center py-2 {% if not forloop.last %}border-bottom{% endif %}" style="border-color: #F1F5F9;">
+                        <a href="{% url 'products:input_detail' product.slug %}" style="color: #1E293B; text-decoration: none;">
+                            <strong>{{ product.name }}</strong>
+                            <small class="d-block text-muted">Stock: {{ product.stock_quantity }}</small>
+                        </a>
+                        <span style="font-weight: 600; color: #0F766E;">TZS {{ product.price_per_unit|floatformat:0 }}</span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                <p class="text-muted text-center py-3">No products listed</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

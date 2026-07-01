@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Register as Business Owner{% endblock %}
+
+{% block content_full %}
+<div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #EFF6FF 0%, #F8FAFC 50%, #FFFFFF 100%); padding: 2rem;">
+    <div class="w-100" style="max-width: 640px;">
+        <!-- Card -->
+        <div class="bg-white shadow-lg border-0" style="border-radius: 20px; overflow: hidden;">
+            <!-- Header -->
+            <div class="text-center p-4" style="background: linear-gradient(135deg, #0F766E, #0D9488);">
+                <i class="fas fa-building fa-3x mb-3" style="color: rgba(255,255,255,0.9);"></i>
+                <h3 class="fw-bold text-white mb-1">Register Your Business</h3>
+                <p class="text-white opacity-75 mb-0" style="font-size: 0.9375rem;">
+                    List your products and connect with farmers
+                </p>
+            </div>
+            
+            <!-- Form -->
+            <div class="p-4">
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+                    
+                    {% if form.errors %}
+                    <div class="alert alert-danger border-0 mb-4" style="background: #FEE2E2; color: #991B1B; border-radius: 10px; font-size: 0.875rem;">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        Please correct the errors below and try again.
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Personal Information -->
+                    <h6 class="fw-bold mb-3" style="color: #1E293B; font-size: 0.9375rem;">
+                        <i class="fas fa-user me-2" style="color: #0F766E;"></i>Contact Person
+                    </h6>
+                    
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label" style="font-weight: 500; font-size: 0.875rem; color: #1E293B;">First Name *</label>
+                            {{ form.first_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" style="font-weight: 500; font-size: 0.875rem; color: #1E293B;">Last Name *</label>
+                            {{ form.last_name }}
+                        </div>
+                    </div>
+                    
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label" style="font-weight: 500; font-size: 0.875rem; color: #1E293B;">Email Address *</label>
+                            {{ form.email }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" style="font-weight: 500; font-size: 0.875rem; color: #1E293B;">Phone Number *</label>
+                            {{ form.phone_number }}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label" style="font-weight: 500; font-size: 0.875rem; color: #1E293B;">Location *</label>
+                        {{ form.location }}
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <!-- Business Information -->
+                    <h6 class="fw-bold mb-3" style="color: #1E293B; font-size: 0.9375rem;">
+                        <i class="fas fa-briefcase me-2" style="color: #0F766E;"></i>Business Information
+                    </h6>
+                    
+                    <div class="mb-3">
+                        <label class="form-label" style="font-weight: 500; font-size: 0.875rem; color: #1E293B;">Business Name *</label>
+                        {{ form.business_name }}
+                    </div>
+                    
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label" style="font-weight: 500; font-size: 0.875rem; color: #1E293B;">Business License Number *</label>
+                            {{ form.business_license_number }}
+                            <small class="form-text">Format: BLA-XXXX-YYYY or TIN-XXXXXXXXX</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" style="font-weight: 500; font-size: 0.875rem; color: #1E293B;">Business Type *</label>
+                            {{ form.business_type }}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label" style="font-weight: 500; font-size: 0.875rem; color: #1E293B;">Business Address *</label>
+                        {{ form.business_address }}
+                    </div>
+                    
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label" style="font-weight: 500; font-size: 0.875rem; color: #1E293B;">Tax ID (TIN)</label>
+                            {{ form.tax_id }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" style="font-weight: 500; font-size: 0.875rem; color: #1E293B;">License Document</label>
+                            {{ form.license_document }}
+                            <small class="form-text">PDF, JPG, or PNG (Max 5MB)</small>
+                        </div>
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <!-- Security -->
+                    <h6 class="fw-bold mb-3" style="color: #1E293B; font-size: 0.9375rem;">
+                        <i class="fas fa-lock me-2" style="color: #0F766E;"></i>Security
+                    </h6>
+                    
+                    <div class="mb-3">
+                        <label class="form-label" style="font-weight: 500; font-size: 0.875rem; color: #1E293B;">Password *</label>
+                        {{ form.password1 }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label" style="font-weight: 500; font-size: 0.875rem; color: #1E293B;">Confirm Password *</label>
+                        {{ form.password2 }}
+                    </div>
+                    
+                    <!-- Terms -->
+                    <div class="form-check mb-4">
+                        {{ form.terms_agreement }}
+                    </div>
+                    
+                    <button type="submit" class="btn w-100 py-2 mb-3" 
+                            style="background: #0F766E; color: #FFFFFF; border-radius: 10px; font-weight: 600; transition: all 0.2s;">
+                        <i class="fas fa-building me-2"></i>Register Business
+                    </button>
+                    
+                    <div class="text-center">
+                        <span style="color: #64748B; font-size: 0.875rem;">Already have an account?</span>
+                        <a href="{% url 'users:login' %}" 
+                           style="color: #0F766E; font-weight: 600; font-size: 0.875rem; text-decoration: none;">
+                            Sign in
+                        </a>
+                        <br>
+                        <span style="color: #64748B; font-size: 0.875rem;">Register as a</span>
+                        <a href="{% url 'users:register_farmer' %}" 
+                           style="color: #0F766E; font-weight: 600; font-size: 0.875rem; text-decoration: none;">
+                            Farmer
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    input, select, textarea {
+        border: 1px solid #E2E8F0 !important;
+        border-radius: 10px !important;
+        padding: 0.625rem 0.875rem !important;
+        font-size: 0.9375rem !important;
+        transition: all 0.2s !important;
+        width: 100%;
+    }
+    input:focus, select:focus, textarea:focus {
+        border-color: #0F766E !important;
+        box-shadow: 0 0 0 0.2rem rgba(15,118,110,0.1) !important;
+        outline: none;
+    }
+    .form-check-input {
+        width: 18px !important;
+        height: 18px !important;
+        accent-color: #0F766E;
+    }
+    .form-text {
+        font-size: 0.75rem;
+        color: #94A3B8;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,210 @@
+{% load static %}
+
+<nav class="navbar navbar-expand-lg sticky-top" style="background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.05); padding: 0.75rem 0; border-bottom: 1px solid #F1F5F9;">
+    <div class="container-fluid">
+        <!-- Brand Logo -->
+        <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'core:home' %}" 
+           style="font-weight: 700; font-size: 1.5rem; color: #0F766E; text-decoration: none;">
+            <i class="fas fa-seedling" style="color: #0D9488; font-size: 1.75rem;"></i>
+            <span>AgroTrade</span>
+        </a>
+        
+        {% if user.is_authenticated %}
+        <!-- Mobile Sidebar Toggle -->
+        <button class="btn d-lg-none me-2" id="sidebar-toggle" type="button" 
+                style="border: 1px solid #E2E8F0; border-radius: 8px; padding: 0.5rem 0.75rem;">
+            <i class="fas fa-bars" style="color: #64748B;"></i>
+        </button>
+        {% endif %}
+        
+        <!-- Mobile Menu Toggle -->
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" 
+                data-bs-target="#navbarContent" aria-controls="navbarContent">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        
+        <div class="collapse navbar-collapse" id="navbarContent">
+            <!-- Left Navigation -->
+            <ul class="navbar-nav me-auto align-items-lg-center">
+                {% if not user.is_authenticated %}
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" 
+                       href="{% url 'core:home' %}"
+                       style="color: #475569; font-weight: 500; padding: 0.5rem 1rem; border-radius: 8px; transition: all 0.2s;">
+                        <i class="fas fa-home me-1 d-lg-none"></i>Home
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'products:input_list' %}"
+                       style="color: #475569; font-weight: 500; padding: 0.5rem 1rem; border-radius: 8px;">
+                        <i class="fas fa-store me-1 d-lg-none"></i>Buy Inputs
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'products:output_list' %}"
+                       style="color: #475569; font-weight: 500; padding: 0.5rem 1rem; border-radius: 8px;">
+                        <i class="fas fa-tractor me-1 d-lg-none"></i>Buy Outputs
+                    </a>
+                </li>
+                {% else %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'core:dashboard' %}"
+                       style="color: #475569; font-weight: 500; padding: 0.5rem 1rem; border-radius: 8px;">
+                        <i class="fas fa-th-large me-1"></i>Dashboard
+                    </a>
+                </li>
+                {% if is_farmer %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'products:input_list' %}"
+                       style="color: #475569; font-weight: 500; padding: 0.5rem 1rem; border-radius: 8px;">
+                        <i class="fas fa-shopping-cart me-1"></i>Buy Inputs
+                    </a>
+                </li>
+                {% elif is_business_owner %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'products:output_list' %}"
+                       style="color: #475569; font-weight: 500; padding: 0.5rem 1rem; border-radius: 8px;">
+                        <i class="fas fa-shopping-basket me-1"></i>Buy Outputs
+                    </a>
+                </li>
+                {% endif %}
+                {% endif %}
+            </ul>
+            
+            <!-- Right Navigation -->
+            <ul class="navbar-nav align-items-lg-center gap-1">
+                {% if user.is_authenticated %}
+                <!-- Notification Bell -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link position-relative" href="#" role="button" 
+                       data-bs-toggle="dropdown" aria-expanded="false"
+                       style="padding: 0.5rem; border-radius: 8px;">
+                        <i class="fas fa-bell" style="font-size: 1.25rem; color: #64748B;"></i>
+                        
+                        {# FIXED: Use proper if/else instead of nested filters #}
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                              id="notification-badge"
+                              style="display: {% if unread_notifications_count and unread_notifications_count > 0 %}inline-block{% else %}none{% endif %}; font-size: 0.65rem;">
+                            {{ unread_notifications_count|default:0 }}
+                        </span>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-end shadow-lg border-0" 
+                         style="width: 360px; border-radius: 16px; overflow: hidden; margin-top: 0.5rem;">
+                        <div class="d-flex justify-content-between align-items-center px-3 py-2" 
+                             style="background: #F8FAFC; border-bottom: 1px solid #F1F5F9;">
+                            <span style="font-weight: 600; font-size: 0.9375rem; color: #1E293B;">Notifications</span>
+                            <a href="#" id="mark-all-read-header" 
+                               style="font-size: 0.8125rem; color: #0D9488; text-decoration: none;">
+                                Mark all read
+                            </a>
+                        </div>
+                        <div id="notification-dropdown-list" style="max-height: 320px; overflow-y: auto;">
+                            {% if unread_notifications %}
+                                {% for notification in unread_notifications|slice:":5" %}
+                                <a href="{{ notification.get_absolute_url }}" 
+                                   class="d-flex align-items-start gap-3 px-3 py-2 text-decoration-none 
+                                          {% if not notification.is_read %}bg-teal-subtle{% endif %}"
+                                   style="{% if not notification.is_read %}background: #CCFBF1;{% endif %} border-bottom: 1px solid #F1F5F9; transition: background 0.2s;">
+                                    <div style="min-width: 36px; height: 36px; background: {% if notification.is_read %}#F1F5F9{% else %}#FFFFFF{% endif %}; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-top: 2px;">
+                                        <i class="{{ notification.icon_class|default:'fas fa-bell' }}"></i>
+                                    </div>
+                                    <div class="flex-grow-1 min-w-0">
+                                        <div style="font-weight: 600; font-size: 0.8125rem; color: #1E293B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                            {{ notification.title }}
+                                        </div>
+                                        <div style="font-size: 0.75rem; color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                            {{ notification.message|truncatechars:60 }}
+                                        </div>
+                                        <small style="font-size: 0.6875rem; color: #94A3B8;">{{ notification.time_ago }}</small>
+                                    </div>
+                                </a>
+                                {% endfor %}
+                            {% else %}
+                                <div class="text-center py-4">
+                                    <i class="fas fa-bell-slash fa-2x mb-2" style="color: #CBD5E1;"></i>
+                                    <p style="font-size: 0.875rem; color: #94A3B8;">No new notifications</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="text-center py-2" style="background: #F8FAFC; border-top: 1px solid #F1F5F9;">
+                            <a href="{% url 'notifications:notification_list' %}" 
+                               style="font-size: 0.8125rem; color: #0D9488; text-decoration: none;">
+                                View all notifications
+                            </a>
+                        </div>
+                    </div>
+                </li>
+                
+                <!-- User Menu -->
+                <li class="nav-item dropdown">
+                    <button class="d-flex align-items-center gap-2 btn" 
+                            data-bs-toggle="dropdown" aria-expanded="false"
+                            style="border: 1px solid #E2E8F0; border-radius: 50px; padding: 0.375rem 0.75rem; background: #FFFFFF; transition: all 0.2s;">
+                        {% if user.farmer_profile.profile_picture %}
+                        <img src="{{ user.farmer_profile.profile_picture.url }}" 
+                             alt="Profile" 
+                             style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid #CCFBF1;">
+                        {% elif user.business_profile.profile_picture %}
+                        <img src="{{ user.business_profile.profile_picture.url }}" 
+                             alt="Profile" 
+                             style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid #CCFBF1;">
+                        {% else %}
+                        <div style="width: 32px; height: 32px; border-radius: 50%; background: #0D9488; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.875rem;">
+                            {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+                        </div>
+                        {% endif %}
+                        <span class="d-none d-md-inline" style="font-weight: 500; font-size: 0.875rem; color: #1E293B;">
+                            {{ user.get_full_name|truncatechars:18 }}
+                        </span>
+                        <i class="fas fa-chevron-down" style="font-size: 0.625rem; color: #94A3B8;"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0" 
+                        style="border-radius: 12px; min-width: 220px; margin-top: 0.5rem;">
+                        <li>
+                            <a class="dropdown-item py-2" href="{% url 'users:profile' %}">
+                                <i class="fas fa-user me-2" style="color: #64748B; width: 20px;"></i>My Profile
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item py-2" href="{% url 'orders:order_list' %}">
+                                <i class="fas fa-clipboard-list me-2" style="color: #64748B; width: 20px;"></i>My Orders
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item py-2" href="{% url 'payments:payment_list' %}">
+                                <i class="fas fa-credit-card me-2" style="color: #64748B; width: 20px;"></i>Payments
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form method="post" action="{% url 'users:logout' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item py-2 text-danger">
+                                    <i class="fas fa-sign-out-alt me-2" style="width: 20px;"></i>Sign Out
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </li>
+                
+                {% else %}
+                <!-- Not Logged In -->
+                <li class="nav-item">
+                    <a href="{% url 'users:login' %}" 
+                       class="btn btn-outline-primary btn-sm me-2"
+                       style="border-radius: 8px; font-weight: 500;">
+                        <i class="fas fa-sign-in-alt me-1"></i>Sign In
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'users:register_choice' %}" 
+                       class="btn btn-primary btn-sm"
+                       style="border-radius: 8px; font-weight: 500; background: #0D9488; border-color: #0D9488;">
+                        <i class="fas fa-user-plus me-1"></i>Register
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>

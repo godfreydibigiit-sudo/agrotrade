@@ -1,0 +1,25 @@
+{% if status == 'PENDING' %}
+<span class="badge" style="background: #FEF3C7; color: #92400E; font-weight: 500; border-radius: 20px; padding: 0.35em 0.75em;">
+    <i class="fas fa-clock me-1"></i>Pending
+</span>
+{% elif status == 'CONFIRMED' %}
+<span class="badge" style="background: #DBEAFE; color: #1E40AF; font-weight: 500; border-radius: 20px; padding: 0.35em 0.75em;">
+    <i class="fas fa-check me-1"></i>Confirmed
+</span>
+{% elif status == 'PROCESSING' %}
+<span class="badge" style="background: #E0E7FF; color: #3730A3; font-weight: 500; border-radius: 20px; padding: 0.35em 0.75em;">
+    <i class="fas fa-cog fa-spin me-1"></i>Processing
+</span>
+{% elif status == 'DELIVERED' %}
+<span class="badge" style="background: #D1FAE5; color: #065F46; font-weight: 500; border-radius: 20px; padding: 0.35em 0.75em;">
+    <i class="fas fa-truck me-1"></i>Delivered
+</span>
+{% elif status == 'COMPLETED' %}
+<span class="badge" style="background: #D1FAE5; color: #065F46; font-weight: 500; border-radius: 20px; padding: 0.35em 0.75em;">
+    <i class="fas fa-check-double me-1"></i>Completed
+</span>
+{% elif status == 'CANCELLED' %}
+<span class="badge" style="background: #FEE2E2; color: #991B1B; font-weight: 500; border-radius: 20px; padding: 0.35em 0.75em;">
+    <i class="fas fa-times me-1"></i>Cancelled
+</span>
+{% endif %}

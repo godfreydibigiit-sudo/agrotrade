@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block title %}{% if form.instance.pk %}Edit{% else %}Add{% endif %} Product{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <!-- Header -->
+        <div class="mb-4">
+            <h3 class="fw-bold mb-1" style="color: #1E293B;">
+                <i class="fas fa-{% if form.instance.pk %}edit{% else %}plus-circle{% endif %} me-2" style="color: #0D9488;"></i>
+                {% if form.instance.pk %}Edit Product{% else %}Add New Product{% endif %}
+            </h3>
+            <p style="color: #64748B; font-size: 0.9375rem;">
+                {% if form.instance.pk %}
+                Update your product details and inventory
+                {% else %}
+                List a new agricultural input for farmers to purchase
+                {% endif %}
+            </p>
+        </div>
+
+        <!-- Form Card -->
+        <div class="card border-0 shadow-sm" style="border-radius: 16px;">
+            <div class="card-body p-4">
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+                    
+                    <!-- Basic Information -->
+                    <h6 class="fw-bold mb-3" style="color: #1E293B;">
+                        <i class="fas fa-info-circle me-2" style="color: #0D9488;"></i>Basic Information
+                    </h6>
+                    
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.category.id_for_label }}" class="form-label small fw-medium">Category *</label>
+                            {{ form.category }}
+                            {% if form.category.errors %}
+                            <small class="text-danger">{{ form.category.errors|striptags }}</small>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.brand.id_for_label }}" class="form-label small fw-medium">Brand</label>
+                            {{ form.brand }}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.name.id_for_label }}" class="form-label small fw-medium">Product Name *</label>
+                        {{ form.name }}
+                        {% if form.name.errors %}
+                        <small class="text-danger">{{ form.name.errors|striptags }}</small>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.description.id_for_label }}" class="form-label small fw-medium">Description</label>
+                        {{ form.description }}
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <!-- Pricing & Inventory -->
+                    <h6 class="fw-bold mb-3" style="color: #1E293B;">
+                        <i class="fas fa-tags me-2" style="color: #0D9488;"></i>Pricing & Inventory
+                    </h6>
+                    
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label for="{{ form.price_per_unit.id_for_label }}" class="form-label small fw-medium">Price per Unit (TZS) *</label>
+                            {{ form.price_per_unit }}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="{{ form.unit.id_for_label }}" class="form-label small fw-medium">Unit *</label>
+                            {{ form.unit }}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="{{ form.stock_quantity.id_for_label }}" class="form-label small fw-medium">Stock Quantity *</label>
+                            {{ form.stock_quantity }}
+                        </div>
+                    </div>
+                    
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.min_order_quantity.id_for_label }}" class="form-label small fw-medium">Min Order Qty</label>
+                            {{ form.min_order_quantity }}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.max_order_quantity.id_for_label }}" class="form-label small fw-medium">Max Order Qty</label>
+                            {{ form.max_order_quantity }}
+                        </div>
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <!-- Additional Information -->
+                    <h6 class="fw-bold mb-3" style="color: #1E293B;">
+                        <i class="fas fa-clipboard-list me-2" style="color: #0D9488;"></i>Additional Information
+                    </h6>
+                    
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.manufacturer.id_for_label }}" class="form-label small fw-medium">Manufacturer</label>
+                            {{ form.manufacturer }}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.weight.id_for_label }}" class="form-label small fw-medium">Weight (kg)</label>
+                            {{ form.weight }}
+                        </div>
+                    </div>
+                    
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.expiry_date.id_for_label }}" class="form-label small fw-medium">Expiry Date</label>
+                            {{ form.expiry_date }}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.image.id_for_label }}" class="form-label small fw-medium">Product Image</label>
+                            {{ form.image }}
+                            <small class="form-text">Upload a clear image of the product (JPG, PNG)</small>
+                        </div>
+                    </div>
+                    
+                    <!-- Availability -->
+                    <div class="form-check mb-4">
+                        {{ form.is_available }}
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-lg flex-grow-1" style="background: #0D9488; color: #FFFFFF; border-radius: 12px; font-weight: 600;">
+                            <i class="fas fa-save me-2"></i>
+                            {% if form.instance.pk %}Update Product{% else %}Save Product{% endif %}
+                        </button>
+                        <a href="{% if form.instance.pk %}{% url 'products:input_detail' form.instance.slug %}{% else %}{% url 'products:my_inventory' %}{% endif %}" 
+                           class="btn btn-lg btn-outline-secondary" style="border-radius: 12px;">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    input, select, textarea {
+        border: 1px solid #E2E8F0 !important;
+        border-radius: 10px !important;
+        padding: 0.625rem 0.875rem !important;
+        font-size: 0.9375rem !important;
+        width: 100%;
+    }
+    input:focus, select:focus, textarea:focus {
+        border-color: #0D9488 !important;
+        box-shadow: 0 0 0 0.2rem rgba(13,148,136,0.1) !important;
+        outline: none;
+    }
+    .form-check-input {
+        width: 18px !important;
+        height: 18px !important;
+        accent-color: #0D9488;
+    }
+</style>
+{% endblock %}

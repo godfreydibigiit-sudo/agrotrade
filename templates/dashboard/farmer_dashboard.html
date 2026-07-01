@@ -1,0 +1,317 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - {{ user.first_name }}'s Farm{% endblock %}
+
+{% block content %}
+<!-- Top Bar -->
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-1" style="color: #0F172A;">Good morning, {{ user.first_name }} 👋</h4>
+        <p style="color: #64748B; font-size: 0.875rem;">Here's what's happening on your farm today.</p>
+    </div>
+    <div class="d-flex gap-2 mt-2 mt-md-0">
+        <div class="dropdown">
+            <button class="btn btn-light btn-sm dropdown-toggle d-flex align-items-center gap-1" data-bs-toggle="dropdown" 
+                    style="border-radius: 8px; border: 1px solid #E2E8F0; font-size: 0.8125rem; background: #FFF;">
+                <i class="far fa-calendar-alt" style="color: #94A3B8;"></i> This Month
+            </button>
+            <ul class="dropdown-menu shadow-sm" style="border-radius: 10px; border: 1px solid #F1F5F9; font-size: 0.8125rem;">
+                <li><a class="dropdown-item" href="#">Today</a></li>
+                <li><a class="dropdown-item" href="#">This Week</a></li>
+                <li><a class="dropdown-item" href="#">This Month</a></li>
+                <li><a class="dropdown-item" href="#">This Year</a></li>
+            </ul>
+        </div>
+        <a href="{% url 'products:output_add' %}" class="btn btn-dark btn-sm d-flex align-items-center gap-1" 
+           style="border-radius: 8px; font-size: 0.8125rem; background: #0F172A; padding: 0.5rem 1rem;">
+            <i class="fas fa-plus" style="font-size: 0.625rem;"></i> List Harvest
+        </a>
+        <a href="{% url 'products:input_list' %}" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1" 
+           style="border-radius: 8px; font-size: 0.8125rem; border-color: #E2E8F0; color: #64748B;">
+            <i class="fas fa-shopping-cart" style="font-size: 0.75rem;"></i> Buy Inputs
+        </a>
+    </div>
+</div>
+
+<!-- KPI Cards Row -->
+<div class="row g-3 mb-4">
+    <!-- Active Listings -->
+    <div class="col-6 col-xl-3">
+        <div class="card border-0 h-100" style="border-radius: 16px; background: #FFFFFF; border: 1px solid #F1F5F9; transition: all 0.2s ease;">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div style="width: 42px; height: 42px; background: #ECFDF5; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-seedling" style="color: #10B981; font-size: 1.125rem;"></i>
+                    </div>
+                </div>
+                <div style="font-size: 1.75rem; font-weight: 700; color: #0F172A; margin-bottom: 2px; line-height: 1;">{{ stats.active_listings|default:0 }}</div>
+                <div style="font-size: 0.8125rem; color: #64748B; font-weight: 500;">Active Listings</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Total Purchases -->
+    <div class="col-6 col-xl-3">
+        <div class="card border-0 h-100" style="border-radius: 16px; background: #FFFFFF; border: 1px solid #F1F5F9;">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div style="width: 42px; height: 42px; background: #EEF2FF; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-shopping-bag" style="color: #6366F1; font-size: 1.125rem;"></i>
+                    </div>
+                </div>
+                <div style="font-size: 1.75rem; font-weight: 700; color: #0F172A; margin-bottom: 2px; line-height: 1;">{{ stats.total_purchases|default:0 }}</div>
+                <div style="font-size: 0.8125rem; color: #64748B; font-weight: 500;">Total Purchases</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Total Sales -->
+    <div class="col-6 col-xl-3">
+        <div class="card border-0 h-100" style="border-radius: 16px; background: #FFFFFF; border: 1px solid #F1F5F9;">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div style="width: 42px; height: 42px; background: #FEF3C7; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-chart-line" style="color: #F59E0B; font-size: 1.125rem;"></i>
+                    </div>
+                    <span class="badge" style="background: #ECFDF5; color: #10B981; font-size: 0.65rem; border-radius: 6px; font-weight: 500;">
+                        <i class="fas fa-arrow-up me-1"></i>Sales
+                    </span>
+                </div>
+                <div style="font-size: 1.75rem; font-weight: 700; color: #0F172A; margin-bottom: 2px; line-height: 1;">{{ stats.total_sales|default:0 }}</div>
+                <div style="font-size: 0.8125rem; color: #64748B; font-weight: 500;">Total Sales</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Orders -->
+    <div class="col-6 col-xl-3">
+        <div class="card border-0 h-100" style="border-radius: 16px; background: #FFFFFF; border: 1px solid #F1F5F9; {% if pending_sales > 0 %}border-left: 3px solid #F59E0B;{% endif %}">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div style="width: 42px; height: 42px; background: #FFF7ED; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-clock" style="color: #F97316; font-size: 1.125rem;"></i>
+                    </div>
+                </div>
+                <div style="font-size: 1.75rem; font-weight: 700; color: {% if pending_sales > 0 %}#F97316{% else %}#0F172A{% endif %}; margin-bottom: 2px; line-height: 1;">{{ pending_sales|default:0 }}</div>
+                <div style="font-size: 0.8125rem; color: #64748B; font-weight: 500;">Pending Orders</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content Grid -->
+<div class="row g-4">
+    <!-- Left Column - Orders Table -->
+    <div class="col-xl-8">
+        <div class="card border-0" style="border-radius: 16px; border: 1px solid #F1F5F9; overflow: hidden;">
+            <!-- Card Header -->
+            <div class="card-header bg-white d-flex justify-content-between align-items-center p-4" style="border-bottom: 1px solid #F1F5F9;">
+                <div>
+                    <h6 class="fw-bold mb-1" style="color: #0F172A; font-size: 0.9375rem;">Recent Orders</h6>
+                    <small style="color: #94A3B8; font-size: 0.75rem;">
+                        {% if recent_orders %}{{ recent_orders|length }} recent transactions{% else %}No orders yet{% endif %}
+                    </small>
+                </div>
+                <div class="d-flex gap-2">
+                    <div class="btn-group" role="group">
+                        <button class="btn btn-sm active" style="background: #0F172A; color: #FFF; border-radius: 6px 0 0 6px; font-size: 0.6875rem; padding: 4px 10px;">All</button>
+                        <button class="btn btn-sm" style="background: #F1F5F9; color: #64748B; border-radius: 0 6px 6px 0; font-size: 0.6875rem; padding: 4px 10px;">Buying</button>
+                    </div>
+                    <a href="{% url 'orders:order_list' %}" style="color: #6366F1; font-size: 0.8125rem; text-decoration: none; font-weight: 500; padding: 4px 8px;">View All →</a>
+                </div>
+            </div>
+            
+            <!-- Table -->
+            <div class="card-body p-0">
+                {% if recent_orders %}
+                <div class="table-responsive">
+                    <table class="table mb-0" style="font-size: 0.875rem;">
+                        <thead style="background: #F8FAFC;">
+                            <tr>
+                                <th style="padding: 12px 16px; color: #64748B; font-weight: 500; font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.5px; width: 30%;">Order</th>
+                                <th style="padding: 12px 16px; color: #64748B; font-weight: 500; font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.5px; width: 20%;">Type</th>
+                                <th style="padding: 12px 16px; color: #64748B; font-weight: 500; font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.5px; width: 20%;">Amount</th>
+                                <th style="padding: 12px 16px; color: #64748B; font-weight: 500; font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.5px; width: 20%;">Status</th>
+                                <th style="padding: 12px 16px; color: #64748B; font-weight: 500; font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.5px; width: 10%;"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in recent_orders|slice:":6" %}
+                            <tr style="cursor: pointer; transition: background 0.15s ease;" 
+                                onclick="window.location='{% url 'orders:order_detail' order.order_number %}'"
+                                onmouseover="this.style.background='#F8FAFC'" 
+                                onmouseout="this.style.background='transparent'">
+                                <td style="padding: 14px 16px;">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div style="min-width: 8px; height: 8px; border-radius: 50%; 
+                                            {% if order.status == 'PENDING' %}background: #F59E0B;
+                                            {% elif order.status == 'COMPLETED' %}background: #10B981;
+                                            {% elif order.status == 'CANCELLED' %}background: #EF4444;
+                                            {% else %}background: #6366F1;{% endif %}"></div>
+                                        <div>
+                                            <div style="font-weight: 600; color: #0F172A; font-size: 0.8125rem;">#{{ order.order_number|slice:"-8:" }}</div>
+                                            <small style="color: #94A3B8; font-size: 0.6875rem;">{{ order.created_at|date:"M d, Y" }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td style="padding: 14px 16px;">
+                                    <span style="font-size: 0.75rem; color: #64748B;">{{ order.get_order_type_display }}</span>
+                                </td>
+                                <td style="padding: 14px 16px; font-weight: 600; color: #0F172A; font-size: 0.8125rem;">TZS {{ order.total_amount|floatformat:0 }}</td>
+                                <td style="padding: 14px 16px;">
+                                    {% if order.status == 'PENDING' %}
+                                    <span style="background: #FEF3C7; color: #92400E; padding: 3px 10px; border-radius: 20px; font-size: 0.6875rem; font-weight: 500;">Pending</span>
+                                    {% elif order.status == 'CONFIRMED' %}
+                                    <span style="background: #EEF2FF; color: #4338CA; padding: 3px 10px; border-radius: 20px; font-size: 0.6875rem; font-weight: 500;">Confirmed</span>
+                                    {% elif order.status == 'PROCESSING' %}
+                                    <span style="background: #E0E7FF; color: #3730A3; padding: 3px 10px; border-radius: 20px; font-size: 0.6875rem; font-weight: 500;">Processing</span>
+                                    {% elif order.status == 'DELIVERED' %}
+                                    <span style="background: #D1FAE5; color: #065F46; padding: 3px 10px; border-radius: 20px; font-size: 0.6875rem; font-weight: 500;">Delivered</span>
+                                    {% elif order.status == 'COMPLETED' %}
+                                    <span style="background: #D1FAE5; color: #065F46; padding: 3px 10px; border-radius: 20px; font-size: 0.6875rem; font-weight: 500;">Completed</span>
+                                    {% elif order.status == 'CANCELLED' %}
+                                    <span style="background: #FEE2E2; color: #991B1B; padding: 3px 10px; border-radius: 20px; font-size: 0.6875rem; font-weight: 500;">Cancelled</span>
+                                    {% endif %}
+                                </td>
+                                <td style="padding: 14px 16px; text-align: right;">
+                                    <i class="fas fa-chevron-right" style="color: #CBD5E1; font-size: 0.625rem;"></i>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <!-- Empty State -->
+                <div class="text-center py-5">
+                    <div style="width: 64px; height: 64px; background: #F1F5F9; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+                        <i class="fas fa-inbox fa-lg" style="color: #94A3B8;"></i>
+                    </div>
+                    <h6 style="color: #64748B; font-size: 0.9375rem;">No orders yet</h6>
+                    <p style="color: #94A3B8; font-size: 0.8125rem; max-width: 250px; margin: 0 auto 1rem;">Start by browsing products and placing your first order.</p>
+                    <a href="{% url 'products:input_list' %}" class="btn btn-sm" style="background: #0F172A; color: #FFF; border-radius: 8px; font-size: 0.8125rem;">
+                        <i class="fas fa-shopping-cart me-1"></i>Browse Products
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column - Sidebar -->
+    <div class="col-xl-4">
+        <!-- Farm Overview Card -->
+        <div class="card border-0 mb-4" style="border-radius: 16px; border: 1px solid #F1F5F9; overflow: hidden;">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div style="width: 48px; height: 48px; background: #ECFDF5; border-radius: 14px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-tractor" style="color: #10B981; font-size: 1.25rem;"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-0" style="color: #0F172A; font-size: 0.9375rem;">Farm Overview</h6>
+                        <small style="color: #94A3B8; font-size: 0.75rem;">Your farm at a glance</small>
+                    </div>
+                </div>
+                
+                {% if active_harvests %}
+                <div style="max-height: 300px; overflow-y: auto;">
+                    {% for harvest in active_harvests %}
+                    <a href="{% url 'products:output_detail' harvest.slug %}" 
+                       class="d-flex align-items-center gap-3 p-3 rounded-3 text-decoration-none mb-2"
+                       style="background: #F8FAFC; transition: all 0.15s ease; border: 1px solid transparent;"
+                       onmouseover="this.style.borderColor='#E2E8F0'; this.style.background='#FFF';" 
+                       onmouseout="this.style.borderColor='transparent'; this.style.background='#F8FAFC';">
+                        <div style="min-width: 40px; height: 40px; background: #D1FAE5; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-seedling" style="color: #065F46; font-size: 0.875rem;"></i>
+                        </div>
+                        <div class="flex-grow-1 min-w-0">
+                            <div style="font-weight: 600; color: #0F172A; font-size: 0.8125rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ harvest.crop_name }}</div>
+                            <div style="color: #64748B; font-size: 0.75rem;">{{ harvest.quantity_available }} {{ harvest.get_unit_display }} · TZS {{ harvest.price_per_unit|floatformat:0 }}</div>
+                        </div>
+                        <span class="badge" style="background: #D1FAE5; color: #065F46; font-size: 0.65rem; font-weight: 500; border-radius: 6px; white-space: nowrap;">{{ harvest.get_quality_grade_display }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <div style="width: 48px; height: 48px; background: #F1F5F9; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 0.75rem;">
+                        <i class="fas fa-seedling" style="color: #94A3B8;"></i>
+                    </div>
+                    <p style="color: #94A3B8; font-size: 0.8125rem; margin-bottom: 0.75rem;">No active harvests listed</p>
+                    <a href="{% url 'products:output_add' %}" class="btn btn-sm" style="background: #0F172A; color: #FFF; border-radius: 8px; font-size: 0.75rem;">
+                        <i class="fas fa-plus me-1"></i>List Harvest
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card border-0 mb-4" style="border-radius: 16px; border: 1px solid #F1F5F9;">
+            <div class="card-body p-4">
+                <h6 class="fw-bold mb-3" style="color: #0F172A; font-size: 0.875rem;">Quick Actions</h6>
+                <div class="d-grid gap-2">
+                    <a href="{% url 'products:input_list' %}" 
+                       class="btn d-flex align-items-center gap-3 p-3" 
+                       style="background: #F8FAFC; border-radius: 10px; border: 1px solid #F1F5F9; text-align: left; transition: all 0.15s ease;"
+                       onmouseover="this.style.borderColor='#0F172A';" 
+                       onmouseout="this.style.borderColor='#F1F5F9';">
+                        <div style="width: 36px; height: 36px; background: #0F172A; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <i class="fas fa-shopping-cart text-white" style="font-size: 0.75rem;"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight: 500; color: #0F172A; font-size: 0.8125rem;">Browse Inputs</div>
+                            <small style="color: #94A3B8; font-size: 0.6875rem;">Buy fertilizers, seeds & more</small>
+                        </div>
+                    </a>
+                    <a href="{% url 'products:output_add' %}" 
+                       class="btn d-flex align-items-center gap-3 p-3" 
+                       style="background: #F8FAFC; border-radius: 10px; border: 1px solid #F1F5F9; text-align: left; transition: all 0.15s ease;"
+                       onmouseover="this.style.borderColor='#10B981';" 
+                       onmouseout="this.style.borderColor='#F1F5F9';">
+                        <div style="width: 36px; height: 36px; background: #10B981; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <i class="fas fa-plus-circle text-white" style="font-size: 0.75rem;"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight: 500; color: #0F172A; font-size: 0.8125rem;">List New Harvest</div>
+                            <small style="color: #94A3B8; font-size: 0.6875rem;">Sell your produce</small>
+                        </div>
+                    </a>
+                    <a href="{% url 'reports:farmer_summary' %}" 
+                       class="btn d-flex align-items-center gap-3 p-3" 
+                       style="background: #F8FAFC; border-radius: 10px; border: 1px solid #F1F5F9; text-align: left; transition: all 0.15s ease;"
+                       onmouseover="this.style.borderColor='#6366F1';" 
+                       onmouseout="this.style.borderColor='#F1F5F9';">
+                        <div style="width: 36px; height: 36px; background: #6366F1; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <i class="fas fa-chart-bar text-white" style="font-size: 0.75rem;"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight: 500; color: #0F172A; font-size: 0.8125rem;">View Reports</div>
+                            <small style="color: #94A3B8; font-size: 0.6875rem;">Track your performance</small>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tips Card -->
+        <div class="card border-0" style="border-radius: 16px; background: linear-gradient(135deg, #0F172A, #1E293B); color: #FFFFFF; overflow: hidden;">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-start gap-3">
+                    <div style="min-width: 40px; height: 40px; background: rgba(255,255,255,0.1); border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-lightbulb" style="color: #FBBF24;"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-2" style="color: #FFF; font-size: 0.875rem;">Pro Tip</h6>
+                        <p style="color: rgba(255,255,255,0.7); font-size: 0.8125rem; margin-bottom: 0; line-height: 1.5;">
+                            List your harvest with clear photos and competitive prices to attract more buyers. 
+                            Quality grade matters!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

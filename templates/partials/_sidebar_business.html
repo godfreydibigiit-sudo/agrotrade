@@ -1,0 +1,70 @@
+<aside class="sidebar d-none d-lg-block">
+    <nav class="nav flex-column">
+        <div class="sidebar-heading">Main Menu</div>
+        
+        <a class="nav-link {% if request.resolver_match.url_name == 'business_dashboard' %}active{% endif %}" 
+           href="{% url 'core:business_dashboard' %}">
+            <i class="fas fa-th-large"></i> Dashboard
+        </a>
+        
+        <a class="nav-link {% if 'output' in request.path %}active{% endif %}" 
+           href="{% url 'products:output_list' %}">
+            <i class="fas fa-shopping-basket"></i> Buy Outputs
+        </a>
+        
+        <a class="nav-link {% if 'input' in request.path %}active{% endif %}" 
+           href="{% url 'products:input_list' %}">
+            <i class="fas fa-store"></i> Browse Market
+        </a>
+        
+        <div class="sidebar-heading mt-3">Inventory</div>
+        
+        <a class="nav-link {% if 'input/add' in request.path %}active{% endif %}" 
+           href="{% url 'products:input_add' %}">
+            <i class="fas fa-plus-circle"></i> Add Product
+        </a>
+        
+        <a class="nav-link {% if 'inventory' in request.path %}active{% endif %}" 
+           href="{% url 'products:my_inventory' %}">
+            <i class="fas fa-warehouse"></i> My Inventory
+        </a>
+        
+        <div class="sidebar-heading mt-3">Transactions</div>
+        
+        <a class="nav-link {% if 'order' in request.path %}active{% endif %}" 
+           href="{% url 'orders:order_list' %}">
+            <i class="fas fa-clipboard-list"></i> Orders
+            {% with pending=user.sold_orders.all|length %}
+            {% if pending > 0 %}
+            <span class="badge bg-warning ms-auto">{{ pending }}</span>
+            {% endif %}
+            {% endwith %}
+        </a>
+        
+        <a class="nav-link {% if 'payment' in request.path %}active{% endif %}" 
+           href="{% url 'payments:payment_list' %}">
+            <i class="fas fa-credit-card"></i> Payments
+        </a>
+        
+        <div class="sidebar-heading mt-3">Reports</div>
+        
+        <a class="nav-link {% if 'report' in request.path %}active{% endif %}" 
+           href="{% url 'reports:business_summary' %}">
+            <i class="fas fa-chart-bar"></i> Reports
+        </a>
+        
+        <div class="sidebar-heading mt-3">Account</div>
+        
+        <a class="nav-link {% if 'profile' in request.path %}active{% endif %}" 
+           href="{% url 'users:profile' %}">
+            <i class="fas fa-user"></i> Profile
+        </a>
+        
+        <a class="nav-link" href="{% url 'notifications:notification_list' %}">
+            <i class="fas fa-bell"></i> Notifications
+            {% if unread_notifications_count > 0 %}
+            <span class="badge bg-danger ms-auto">{{ unread_notifications_count }}</span>
+            {% endif %}
+        </a>
+    </nav>
+</aside>

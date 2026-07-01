@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Notification Center{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h3 class="fw-bold mb-1" style="color: #1E293B;">
+        <i class="fas fa-bell me-2" style="color: #0D9488;"></i>Notification Center
+    </h3>
+    <p style="color: #64748B; font-size: 0.9375rem;">All your notifications in one place</p>
+</div>
+
+<!-- Tabs -->
+<ul class="nav nav-pills mb-4" role="tablist">
+    <li class="nav-item">
+        <a class="nav-link {% if active_tab == 'all' %}active{% endif %}" href="?tab=all" 
+           style="{% if active_tab == 'all' %}background: #0D9488;{% else %}color: #64748B;{% endif %} border-radius: 20px;">
+            All <span class="badge ms-1" style="background: {% if active_tab == 'all' %}#FFFFFF{% else %}#E2E8F0{% endif %}; color: {% if active_tab == 'all' %}#0D9488{% else %}#64748B{% endif %};">{{ total_count }}</span>
+        </a>
+    </li>
+    <li class="nav-item ms-2">
+        <a class="nav-link {% if active_tab == 'unread' %}active{% endif %}" href="?tab=unread" 
+           style="{% if active_tab == 'unread' %}background: #0D9488;{% else %}color: #64748B;{% endif %} border-radius: 20px;">
+            Unread <span class="badge ms-1" style="background: {% if active_tab == 'unread' %}#FFFFFF{% else %}#FEF3C7{% endif %}; color: {% if active_tab == 'unread' %}#0D9488{% else %}#92400E{% endif %};">{{ unread_count }}</span>
+        </a>
+    </li>
+</ul>
+
+<!-- Notifications Grouped by Date -->
+{% if grouped_notifications %}
+    {% for group in grouped_notifications %}
+    <div class="mb-4">
+        <h6 class="fw-bold mb-3" style="color: #64748B; font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.05em;">
+            {% if group.date == today %}
+            Today
+            {% elif group.date == yesterday %}
+            Yesterday
+            {% else %}
+            {{ group.date|date:"F d, Y" }}
+            {% endif %}
+        </h6>
+        
+        <div class="card border-0 shadow-sm" style="border-radius: 16px; overflow: hidden;">
+            {% for notification in group.notifications %}
+            <a href="{% url 'notifications:mark_read' notification.pk %}" 
+               class="d-flex align-items-start gap-3 p-3 text-decoration-none {% if not forloop.last %}border-bottom{% endif %}"
+               style="{% if not notification.is_read %}background: #CCFBF1;{% endif %} border-color: #F1F5F9; transition: background 0.2s;">
+                <div style="min-width: 44px; height: 44px; background: {% if not notification.is_read %}#FFFFFF{% else %}#F1F5F9{% endif %}; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                    <i class="{{ notification.icon_class|default:'fas fa-bell' }}"></i>
+                </div>
+                <div class="flex-grow-1">
+                    <strong style="color: #1E293B; font-size: 0.9375rem;">{{ notification.title }}</strong>
+                    <p style="color: #64748B; font-size: 0.875rem; margin-bottom: 2px;">{{ notification.message }}</p>
+                    <small style="color: #94A3B8;">{{ notification.time_ago }}</small>
+                </div>
+                {% if not notification.is_read %}
+                <span style="width: 8px; height: 8px; background: #0D9488; border-radius: 50%; margin-top: 8px;"></span>
+                {% endif %}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+<div class="text-center py-5">
+    <i class="fas fa-bell-slash fa-4x mb-3" style="color: #CBD5E1;"></i>
+    <h5 style="color: #64748B;">No Notifications</h5>
+    <p style="color: #94A3B8;">Your notification center is empty</p>
+</div>
+{% endif %}
+{% endblock %}

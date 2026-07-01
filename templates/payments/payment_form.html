@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Process Payment{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm" style="border-radius: 16px; overflow: hidden;">
+            <div class="text-center p-4" style="background: linear-gradient(135deg, #0D9488, #0F766E);">
+                <i class="fas fa-credit-card fa-3x mb-3" style="color: rgba(255,255,255,0.9);"></i>
+                <h4 class="fw-bold text-white mb-1">Process Payment</h4>
+                <p class="text-white opacity-75 mb-0">Order #{{ order.order_number }}</p>
+            </div>
+            
+            <div class="card-body p-4">
+                <!-- Payment Summary -->
+                <div class="mb-4 p-4 text-center" style="background: #F8FAFC; border-radius: 16px;">
+                    <small class="text-muted d-block mb-1">Amount to Pay</small>
+                    <div style="font-size: 2.5rem; font-weight: 800; color: #0F766E;">TZS {{ order.total_amount|floatformat:0 }}</div>
+                    <small class="text-muted">Transaction ID: {{ payment.transaction_id }}</small>
+                </div>
+                
+                <!-- Order Summary -->
+                <div class="mb-4">
+                    <h6 class="fw-bold mb-3" style="color: #1E293B;">Order Summary</h6>
+                    {% for item in order.items.all %}
+                    <div class="d-flex justify-content-between py-2 {% if not forloop.last %}border-bottom{% endif %}" style="border-color: #F1F5F9;">
+                        <span style="color: #64748B;">{{ item.item_name }} × {{ item.quantity }}</span>
+                        <strong>TZS {{ item.subtotal|floatformat:0 }}</strong>
+                    </div>
+                    {% endfor %}
+                    <div class="d-flex justify-content-between pt-3 mt-2 border-top">
+                        <span class="fw-bold">Total</span>
+                        <strong style="font-size: 1.25rem; color: #0F766E;">TZS {{ order.total_amount|floatformat:0 }}</strong>
+                    </div>
+                </div>
+                
+                <!-- Payment Method (Simulated) -->
+                <div class="mb-4">
+                    <h6 class="fw-bold mb-3" style="color: #1E293B;">Payment Method</h6>
+                    <div class="p-3" style="background: #CCFBF1; border: 2px solid #0D9488; border-radius: 12px;">
+                        <div class="d-flex align-items-center gap-3">
+                            <i class="fas fa-check-circle fa-2x" style="color: #0D9488;"></i>
+                            <div>
+                                <strong style="color: #0F766E;">Simulated Payment</strong>
+                                <small class="d-block text-muted">This is a demo payment for testing purposes</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Action -->
+                <form method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-lg w-100" 
+                            style="background: #0D9488; color: #FFFFFF; border-radius: 12px; font-weight: 600; padding: 0.875rem;">
+                        <i class="fas fa-lock me-2"></i>Pay TZS {{ order.total_amount|floatformat:0 }}
+                    </button>
+                </form>
+                
+                <div class="text-center mt-3">
+                    <small class="text-muted">
+                        <i class="fas fa-shield-alt me-1"></i>Secure simulated payment · 
+                        <a href="{% url 'orders:order_detail' order.order_number %}" style="color: #0D9488;">Cancel</a>
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

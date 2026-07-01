@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Business Dashboard{% endblock %}
+
+{% block content %}
+<div class="mb-4" style="background: linear-gradient(135deg, #0F766E, #0D9488); border-radius: 20px; padding: 2rem; color: #FFFFFF;">
+    <h3 class="fw-bold mb-2"><i class="fas fa-chart-pie me-2"></i>Business Dashboard</h3>
+    <p class="mb-0 opacity-90">Overview of your business performance</p>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm text-center" style="border-radius: 16px;">
+            <div class="card-body p-4">
+                <div style="font-size: 2rem; font-weight: 700; color: #1E293B;">{{ summary.total_orders|default:0 }}</div>
+                <small style="color: #64748B;">Total Orders</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm text-center" style="border-radius: 16px;">
+            <div class="card-body p-4">
+                <div style="font-size: 2rem; font-weight: 700; color: #10B981;">{{ summary.formatted_total_earned|default:'TZS 0' }}</div>
+                <small style="color: #64748B;">Revenue</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm text-center" style="border-radius: 16px;">
+            <div class="card-body p-4">
+                <div style="font-size: 2rem; font-weight: 700; color: #0D9488;">{{ summary.active_products|default:0 }}</div>
+                <small style="color: #64748B;">Active Products</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm text-center" style="border-radius: 16px;">
+            <div class="card-body p-4">
+                <div style="font-size: 2rem; font-weight: 700; color: #F59E0B;">{{ summary.low_stock|default:0 }}</div>
+                <small style="color: #64748B;">Low Stock</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <a href="{% url 'reports:sales_report' %}" class="card border-0 shadow-sm text-decoration-none h-100" style="border-radius: 16px;">
+            <div class="card-body p-4 text-center">
+                <i class="fas fa-chart-line fa-2x mb-3" style="color: #10B981;"></i>
+                <h6 style="color: #1E293B;">Sales Report</h6>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a href="{% url 'reports:purchase_report' %}" class="card border-0 shadow-sm text-decoration-none h-100" style="border-radius: 16px;">
+            <div class="card-body p-4 text-center">
+                <i class="fas fa-shopping-basket fa-2x mb-3" style="color: #3B82F6;"></i>
+                <h6 style="color: #1E293B;">Purchase Report</h6>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a href="{% url 'reports:inventory_report' %}" class="card border-0 shadow-sm text-decoration-none h-100" style="border-radius: 16px;">
+            <div class="card-body p-4 text-center">
+                <i class="fas fa-warehouse fa-2x mb-3" style="color: #0D9488;"></i>
+                <h6 style="color: #1E293B;">Inventory Report</h6>
+            </div>
+        </a>
+    </div>
+</div>
+{% endblock %}

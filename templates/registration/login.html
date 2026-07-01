@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block title %}Sign In{% endblock %}
+
+{% block content_full %}
+<div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #CCFBF1 0%, #F8FAFC 50%, #FFFFFF 100%); padding: 2rem;">
+    <div class="w-100" style="max-width: 440px;">
+        <!-- Card -->
+        <div class="bg-white shadow-lg border-0" style="border-radius: 20px; overflow: hidden;">
+            <!-- Header -->
+            <div class="text-center p-4" style="background: linear-gradient(135deg, #0D9488, #0F766E);">
+                <i class="fas fa-seedling fa-3x mb-3" style="color: rgba(255,255,255,0.9);"></i>
+                <h3 class="fw-bold text-white mb-1">Welcome Back</h3>
+                <p class="text-white opacity-75 mb-0" style="font-size: 0.9375rem;">
+                    Sign in to your AgroTrade account
+                </p>
+            </div>
+            
+            <!-- Form -->
+            <div class="p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    {% if form.errors %}
+                    <div class="alert alert-danger border-0" style="background: #FEE2E2; color: #991B1B; border-radius: 10px; font-size: 0.875rem;">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        Invalid email or password. Please try again.
+                    </div>
+                    {% endif %}
+                    
+                    <div class="mb-3">
+                        <label for="id_username" class="form-label" style="font-weight: 500; color: #1E293B; font-size: 0.875rem;">
+                            Email Address
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white" style="border-right: 0; border-color: #E2E8F0;">
+                                <i class="fas fa-envelope" style="color: #94A3B8;"></i>
+                            </span>
+                            {{ form.username }}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="id_password" class="form-label" style="font-weight: 500; color: #1E293B; font-size: 0.875rem;">
+                            Password
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white" style="border-right: 0; border-color: #E2E8F0;">
+                                <i class="fas fa-lock" style="color: #94A3B8;"></i>
+                            </span>
+                            {{ form.password }}
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="form-check">
+                            {{ form.remember_me }}
+                        </div>
+                        <a href="{% url 'users:password_reset' %}" 
+                           style="font-size: 0.875rem; color: #0D9488; text-decoration: none;">
+                            Forgot password?
+                        </a>
+                    </div>
+                    
+                    <button type="submit" class="btn w-100 py-2 mb-3" 
+                            style="background: #0D9488; color: #FFFFFF; border-radius: 10px; font-weight: 600; transition: all 0.2s;">
+                        <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                    </button>
+                    
+                    <div class="text-center">
+                        <span style="color: #64748B; font-size: 0.875rem;">Don't have an account?</span>
+                        <a href="{% url 'users:register_choice' %}" 
+                           style="color: #0D9488; font-weight: 600; font-size: 0.875rem; text-decoration: none;">
+                            Create one
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Footer Links -->
+        <div class="text-center mt-4">
+            <a href="{% url 'core:home' %}" style="color: #64748B; font-size: 0.875rem; text-decoration: none;">
+                <i class="fas fa-arrow-left me-1"></i>Back to Home
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    #id_username, #id_password {
+        border-left: 0;
+        border-color: #E2E8F0;
+        border-radius: 0 10px 10px 0;
+        padding: 0.625rem 0.875rem;
+        font-size: 0.9375rem;
+    }
+    #id_username:focus, #id_password:focus {
+        border-color: #0D9488;
+        box-shadow: 0 0 0 0.2rem rgba(13,148,136,0.1);
+    }
+    .input-group-text {
+        border-radius: 10px 0 0 10px;
+    }
+    #id_remember_me {
+        width: 18px;
+        height: 18px;
+        accent-color: #0D9488;
+    }
+</style>
+{% endblock %}

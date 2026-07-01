@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Farm Report{% endblock %}
+
+{% block content %}
+<!-- Welcome Banner -->
+<div class="mb-4" style="background: linear-gradient(135deg, #0D9488, #14B8A6); border-radius: 20px; padding: 2rem; color: #FFFFFF;">
+    <h3 class="fw-bold mb-2"><i class="fas fa-chart-pie me-2"></i>Farm Dashboard</h3>
+    <p class="mb-0 opacity-90">Overview of your farming business performance</p>
+</div>
+
+<!-- Summary Stats -->
+<div class="row g-4 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm text-center" style="border-radius: 16px;">
+            <div class="card-body p-4">
+                <div style="font-size: 2rem; font-weight: 700; color: #1E293B;">{{ summary.total_orders|default:0 }}</div>
+                <small style="color: #64748B;">Total Orders</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm text-center" style="border-radius: 16px;">
+            <div class="card-body p-4">
+                <div style="font-size: 2rem; font-weight: 700; color: #10B981;">{{ summary.formatted_total_earned|default:'TZS 0' }}</div>
+                <small style="color: #64748B;">Total Earned</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm text-center" style="border-radius: 16px;">
+            <div class="card-body p-4">
+                <div style="font-size: 2rem; font-weight: 700; color: #3B82F6;">{{ summary.formatted_total_spent|default:'TZS 0' }}</div>
+                <small style="color: #64748B;">Total Spent</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm text-center" style="border-radius: 16px;">
+            <div class="card-body p-4">
+                <div style="font-size: 2rem; font-weight: 700; color: #F59E0B;">{{ summary.pending_orders|default:0 }}</div>
+                <small style="color: #64748B;">Pending</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Sales Overview -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100" style="border-radius: 16px;">
+            <div class="card-header bg-white border-0 p-4">
+                <h6 class="fw-bold mb-0" style="color: #1E293B;">
+                    <i class="fas fa-chart-line me-2" style="color: #10B981;"></i>Sales Overview
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if sales_report %}
+                <div class="d-flex justify-content-between mb-3">
+                    <span style="color: #64748B;">Total Sales:</span>
+                    <strong>{{ sales_report.total_sales|default:0 }}</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                    <span style="color: #64748B;">Revenue:</span>
+                    <strong style="color: #0F766E;">{{ sales_report.formatted_revenue|default:'TZS 0' }}</strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span style="color: #64748B;">Avg Order:</span>
+                    <strong>{{ sales_report.formatted_aov|default:'TZS 0' }}</strong>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Best Selling Crops -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100" style="border-radius: 16px;">
+            <div class="card-header bg-white border-0 p-4">
+                <h6 class="fw-bold mb-0" style="color: #1E293B;">
+                    <i class="fas fa-seedling me-2" style="color: #0D9488;"></i>Best Selling Crops
+                </h6>
+            </div>
+            <div class="card-body pt-0">
+                {% if farmer_report.best_selling_crops %}
+                    {% for crop in farmer_report.best_selling_crops|slice:":5" %}
+                    <div class="d-flex justify-content-between align-items-center py-2 {% if not forloop.last %}border-bottom{% endif %}" style="border-color: #F1F5F9;">
+                        <div>
+                            <strong style="color: #1E293B;">{{ crop.harvest__crop_name }}</strong>
+                            <small class="d-block text-muted">Sold {{ crop.total_quantity }} {{ crop.harvest__unit }}</small>
+                        </div>
+                        <span style="font-weight: 600; color: #0F766E;">TZS {{ crop.total_revenue|floatformat:0 }}</span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                <p class="text-muted text-center py-3">No sales data yet</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Links -->
+<div class="row g-3 mt-4">
+    <div class="col-md-4">
+        <a href="{% url 'reports:sales_report' %}" class="card border-0 shadow-sm text-decoration-none h-100" style="border-radius: 16px;">
+            <div class="card-body p-4 text-center">
+                <i class="fas fa-chart-bar fa-2x mb-3" style="color: #0D9488;"></i>
+                <h6 style="color: #1E293B;">Detailed Sales Report</h6>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a href="{% url 'reports:purchase_report' %}" class="card border-0 shadow-sm text-decoration-none h-100" style="border-radius: 16px;">
+            <div class="card-body p-4 text-center">
+                <i class="fas fa-shopping-cart fa-2x mb-3" style="color: #3B82F6;"></i>
+                <h6 style="color: #1E293B;">Purchase Report</h6>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a href="{% url 'reports:transaction_history' %}" class="card border-0 shadow-sm text-decoration-none h-100" style="border-radius: 16px;">
+            <div class="card-body p-4 text-center">
+                <i class="fas fa-history fa-2x mb-3" style="color: #F59E0B;"></i>
+                <h6 style="color: #1E293B;">Transaction History</h6>
+            </div>
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1" style="color: #1E293B;">
+            <i class="fas fa-bell me-2" style="color: #0D9488;"></i>Notifications
+        </h3>
+        <p style="color: #64748B; font-size: 0.9375rem;">Stay updated with your orders and transactions</p>
+    </div>
+    <div class="d-flex gap-2">
+        {% if unread_count > 0 %}
+        <form method="post" action="{% url 'notifications:mark_all_read' %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-primary btn-sm" style="border-radius: 8px;">
+                <i class="fas fa-check-double me-1"></i>Mark All Read
+            </button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Filter Tabs -->
+<div class="mb-4">
+    <div class="btn-group" role="group">
+        <a href="?filter=all" class="btn btn-sm {% if filter_type == 'all' %}btn-primary{% else %}btn-outline-primary{% endif %}" 
+           style="border-radius: 20px; {% if filter_type == 'all' %}background: #0D9488; border-color: #0D9488;{% endif %}">
+            All <span class="badge bg-white text-dark ms-1">{{ total_count }}</span>
+        </a>
+        <a href="?filter=unread" class="btn btn-sm {% if filter_type == 'unread' %}btn-primary{% else %}btn-outline-primary{% endif %}" 
+           style="border-radius: 20px; {% if filter_type == 'unread' %}background: #0D9488; border-color: #0D9488;{% endif %}">
+            Unread <span class="badge bg-white text-dark ms-1">{{ unread_count }}</span>
+        </a>
+    </div>
+</div>
+
+<!-- Notifications List -->
+<div class="card border-0 shadow-sm" style="border-radius: 16px; overflow: hidden;">
+    {% if notifications %}
+    <div class="list-group list-group-flush">
+        {% for notification in notifications %}
+        <a href="{% url 'notifications:mark_read' notification.pk %}" 
+           class="list-group-item list-group-item-action border-0 p-0 {% if not notification.is_read %}bg-teal-subtle{% endif %}"
+           style="{% if not notification.is_read %}background: #CCFBF1;{% endif %}">
+            <div class="d-flex align-items-start gap-3 p-3">
+                <div style="min-width: 44px; height: 44px; background: {% if not notification.is_read %}#FFFFFF{% else %}#F1F5F9{% endif %}; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                    <i class="{{ notification.icon_class|default:'fas fa-bell' }} fa-lg"></i>
+                </div>
+                <div class="flex-grow-1 min-w-0">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <h6 style="font-weight: {% if not notification.is_read %}600{% else %}500{% endif %}; font-size: 0.9375rem; color: #1E293B; margin-bottom: 2px;">
+                            {{ notification.title }}
+                        </h6>
+                        <div class="d-flex align-items-center gap-2">
+                            {% if not notification.is_read %}
+                            <span class="badge" style="background: #0D9488; font-size: 0.65rem;">New</span>
+                            {% endif %}
+                            <small style="color: #94A3B8; font-size: 0.75rem; white-space: nowrap;">{{ notification.time_ago }}</small>
+                        </div>
+                    </div>
+                    <p style="font-size: 0.875rem; color: #64748B; margin-bottom: 0;">{{ notification.message }}</p>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-bell-slash fa-4x mb-3" style="color: #CBD5E1;"></i>
+        <h5 style="color: #64748B;">No Notifications</h5>
+        <p style="color: #94A3B8;">
+            {% if filter_type == 'unread' %}You're all caught up!{% else %}No notifications yet.{% endif %}
+        </p>
+    </div>
+    {% endif %}
+</div>
+
+{% if is_paginated %}
+{% include 'partials/_pagination.html' with page_obj=page_obj %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Payment {{ payment.transaction_id }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm" style="border-radius: 16px; overflow: hidden;">
+            <div class="text-center p-4" style="background: {% if payment.status == 'COMPLETED' %}linear-gradient(135deg, #10B981, #059669){% elif payment.status == 'FAILED' %}linear-gradient(135deg, #EF4444, #DC2626){% else %}linear-gradient(135deg, #F59E0B, #D97706){% endif %};">
+                <i class="fas fa-{% if payment.status == 'COMPLETED' %}check-circle{% elif payment.status == 'FAILED' %}times-circle{% else %}clock{% endif %} fa-3x mb-3" style="color: rgba(255,255,255,0.9);"></i>
+                <h4 class="fw-bold text-white mb-1">
+                    Payment {{ payment.get_status_display }}
+                </h4>
+                <p class="text-white opacity-75 mb-0">{{ payment.transaction_id }}</p>
+            </div>
+            
+            <div class="card-body p-4">
+                <div class="mb-4 p-3" style="background: #F8FAFC; border-radius: 12px;">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span style="color: #64748B;">Amount:</span>
+                        <strong style="font-size: 1.125rem; color: #0F766E;">TZS {{ payment.amount|floatformat:0 }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span style="color: #64748B;">Order:</span>
+                        <a href="{% url 'orders:order_detail' payment.order.order_number %}" style="color: #0D9488; text-decoration: none;">
+                            {{ payment.order.order_number }}
+                        </a>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span style="color: #64748B;">Method:</span>
+                        <strong>{{ payment.get_payment_method_display }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span style="color: #64748B;">Date:</span>
+                        <strong>{{ payment.created_at|date:"F d, Y h:i A" }}</strong>
+                    </div>
+                </div>
+                
+                {% if payment.status == 'FAILED' and payment.payer == user %}
+                <form method="post" action="{% url 'payments:retry_payment' payment.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-warning w-100" style="border-radius: 10px;">
+                        <i class="fas fa-redo me-2"></i>Retry Payment
+                    </button>
+                </form>
+                {% endif %}
+                
+                <a href="{% url 'payments:payment_list' %}" class="btn btn-outline-primary w-100 mt-2" style="border-radius: 10px;">
+                    <i class="fas fa-list me-2"></i>View All Payments
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

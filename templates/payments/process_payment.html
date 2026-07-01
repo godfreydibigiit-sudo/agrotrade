@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Process Payment{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <!-- Back Link -->
+        <a href="{% url 'orders:order_detail' order.order_number %}" 
+           class="text-decoration-none mb-3 d-inline-block" style="color: #64748B; font-size: 0.875rem;">
+            <i class="fas fa-arrow-left me-1"></i>Back to Order
+        </a>
+
+        <!-- Payment Card -->
+        <div class="card border-0 shadow-sm" style="border-radius: 16px; overflow: hidden;">
+            <!-- Header -->
+            <div class="text-center p-4" style="background: linear-gradient(135deg, #0D9488, #0F766E);">
+                <div style="width: 64px; height: 64px; background: rgba(255,255,255,0.2); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+                    <i class="fas fa-credit-card fa-2x" style="color: #FFFFFF;"></i>
+                </div>
+                <h4 class="fw-bold text-white mb-1">Process Payment</h4>
+                <p class="text-white opacity-75 mb-0">Order #{{ order.order_number }}</p>
+            </div>
+            
+            <div class="card-body p-4">
+                <!-- Amount Display -->
+                <div class="text-center mb-4 p-4" style="background: #F8FAFC; border-radius: 16px;">
+                    <small class="text-muted d-block mb-1">Total Amount to Pay</small>
+                    <div style="font-size: 2.5rem; font-weight: 800; color: #0F766E;">TZS {{ order.total_amount|floatformat:0 }}</div>
+                    <small class="text-muted">Transaction ID: {{ payment.transaction_id }}</small>
+                </div>
+
+                <!-- Order Summary -->
+                <div class="mb-4">
+                    <h6 class="fw-bold mb-3" style="color: #1E293B;">Order Summary</h6>
+                    {% for item in order.items.all %}
+                    <div class="d-flex justify-content-between align-items-center py-2 {% if not forloop.last %}border-bottom{% endif %}" style="border-color: #F1F5F9;">
+                        <div>
+                            <span style="color: #1E293B; font-weight: 500;">{{ item.item_name }}</span>
+                            <small class="d-block text-muted">{{ item.quantity }} × TZS {{ item.unit_price|floatformat:0 }}</small>
+                        </div>
+                        <strong style="color: #1E293B;">TZS {{ item.subtotal|floatformat:0 }}</strong>
+                    </div>
+                    {% endfor %}
+                    <div class="d-flex justify-content-between pt-3 mt-2 border-top">
+                        <span class="fw-bold">Total</span>
+                        <strong style="font-size: 1.125rem; color: #0F766E;">TZS {{ order.total_amount|floatformat:0 }}</strong>
+                    </div>
+                </div>
+
+                <!-- Payment Method Info -->
+                <div class="mb-4 p-3" style="background: #CCFBF1; border: 2px solid #0D9488; border-radius: 12px;">
+                    <div class="d-flex align-items-start gap-3">
+                        <div style="min-width: 40px; height: 40px; background: #0D9488; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-shield-alt text-white"></i>
+                        </div>
+                        <div>
+                            <strong style="color: #0F766E;">Simulated Payment</strong>
+                            <p class="mb-0" style="color: #64748B; font-size: 0.8125rem;">
+                                This is a demo payment for testing purposes. No real money will be charged.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Party Info -->
+                <div class="row g-3 mb-4">
+                    <div class="col-6">
+                        <small class="text-muted d-block">Payer (You)</small>
+                        <strong style="color: #1E293B;">{{ payment.payer.get_full_name }}</strong>
+                    </div>
+                    <div class="col-6">
+                        <small class="text-muted d-block">Payee</small>
+                        <strong style="color: #1E293B;">{{ payment.payee.get_full_name }}</strong>
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <form method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-lg w-100 mb-3" 
+                            style="background: #0D9488; color: #FFFFFF; border-radius: 12px; font-weight: 600; padding: 0.875rem; transition: all 0.2s;">
+                        <i class="fas fa-lock me-2"></i>Pay TZS {{ order.total_amount|floatformat:0 }}
+                    </button>
+                </form>
+
+                <!-- Cancel Link -->
+                <div class="text-center">
+                    <a href="{% url 'orders:order_detail' order.order_number %}" 
+                       style="color: #94A3B8; font-size: 0.875rem; text-decoration: none;">
+                        <i class="fas fa-times me-1"></i>Cancel and return to order
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Security Note -->
+        <div class="text-center mt-3">
+            <small style="color: #94A3B8;">
+                <i class="fas fa-lock me-1"></i>Secure simulated payment · 
+                <i class="fas fa-shield-alt me-1"></i>Your data is protected
+            </small>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Add loading state when form is submitted
+    document.querySelector('form').addEventListener('submit', function() {
+        const btn = this.querySelector('button[type="submit"]');
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
+        btn.disabled = true;
+        btn.style.opacity = '0.7';
+    });
+</script>
+{% endblock %}

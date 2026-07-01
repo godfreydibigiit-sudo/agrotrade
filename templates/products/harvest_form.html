@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if form.instance.pk %}Edit{% else %}List New{% endif %} Harvest{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="mb-4">
+            <h3 class="fw-bold mb-1" style="color: #1E293B;">
+                <i class="fas fa-{% if form.instance.pk %}edit{% else %}plus-circle{% endif %} me-2" style="color: #10B981;"></i>
+                {% if form.instance.pk %}Edit Harvest{% else %}List New Harvest{% endif %}
+            </h3>
+            <p style="color: #64748B; font-size: 0.9375rem;">
+                {% if form.instance.pk %}Update your harvest listing{% else %}List your agricultural output for sale{% endif %}
+            </p>
+        </div>
+
+        <div class="card border-0 shadow-sm" style="border-radius: 16px;">
+            <div class="card-body p-4">
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+                    
+                    <h6 class="fw-bold mb-3" style="color: #1E293B;">
+                        <i class="fas fa-info-circle me-2" style="color: #10B981;"></i>Crop Information
+                    </h6>
+                    
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-medium">Category *</label>
+                            {{ form.category }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-medium">Quality Grade *</label>
+                            {{ form.quality_grade }}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label small fw-medium">Crop Name *</label>
+                        {{ form.crop_name }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label small fw-medium">Variety</label>
+                        {{ form.variety }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label small fw-medium">Description</label>
+                        {{ form.description }}
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <h6 class="fw-bold mb-3" style="color: #1E293B;">
+                        <i class="fas fa-tags me-2" style="color: #10B981;"></i>Quantity & Pricing
+                    </h6>
+                    
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-medium">Quantity *</label>
+                            {{ form.quantity_available }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-medium">Unit *</label>
+                            {{ form.unit }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-medium">Price/Unit (TZS) *</label>
+                            {{ form.price_per_unit }}
+                        </div>
+                    </div>
+                    
+                    <div class="form-check mb-4">
+                        {{ form.is_negotiable }}
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <h6 class="fw-bold mb-3" style="color: #1E293B;">
+                        <i class="fas fa-clipboard-list me-2" style="color: #10B981;"></i>Additional Details
+                    </h6>
+                    
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-medium">Harvest Date *</label>
+                            {{ form.harvest_date }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-medium">Moisture Content (%)</label>
+                            {{ form.moisture_content }}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label small fw-medium">Pickup Location</label>
+                        {{ form.pickup_location }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label small fw-medium">Harvest Image</label>
+                        {{ form.image }}
+                    </div>
+                    
+                    <div class="form-check mb-4">
+                        {{ form.is_available }}
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-lg flex-grow-1" style="background: #10B981; color: #FFFFFF; border-radius: 12px; font-weight: 600;">
+                            <i class="fas fa-save me-2"></i>
+                            {% if form.instance.pk %}Update Harvest{% else %}Save Harvest{% endif %}
+                        </button>
+                        <a href="{% if form.instance.pk %}{% url 'products:output_detail' form.instance.slug %}{% else %}{% url 'products:my_harvests' %}{% endif %}" 
+                           class="btn btn-lg btn-outline-secondary" style="border-radius: 12px;">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    input, select, textarea {
+        border: 1px solid #E2E8F0 !important;
+        border-radius: 10px !important;
+        padding: 0.625rem 0.875rem !important;
+        font-size: 0.9375rem !important;
+        width: 100%;
+    }
+    input:focus, select:focus, textarea:focus {
+        border-color: #10B981 !important;
+        box-shadow: 0 0 0 0.2rem rgba(16,185,129,0.1) !important;
+        outline: none;
+    }
+    .form-check-input { width: 18px !important; height: 18px !important; accent-color: #10B981; }
+</style>
+{% endblock %}

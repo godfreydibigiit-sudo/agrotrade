@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Orders{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1" style="color: #1E293B;">
+            <i class="fas fa-clipboard-list me-2" style="color: #0D9488;"></i>My Orders
+        </h3>
+        <p style="color: #64748B; font-size: 0.9375rem;">Track and manage all your orders</p>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm text-center" style="border-radius: 12px;">
+            <div class="card-body p-3">
+                <div style="font-size: 1.5rem; font-weight: 700; color: #1E293B;">{{ order_stats.total_orders|default:0 }}</div>
+                <small style="color: #64748B;">Total Orders</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm text-center" style="border-radius: 12px;">
+            <div class="card-body p-3">
+                <div style="font-size: 1.5rem; font-weight: 700; color: #F59E0B;">{{ order_stats.pending_orders|default:0 }}</div>
+                <small style="color: #64748B;">Pending</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm text-center" style="border-radius: 12px;">
+            <div class="card-body p-3">
+                <div style="font-size: 1.5rem; font-weight: 700; color: #10B981;">{{ order_stats.completed_orders|default:0 }}</div>
+                <small style="color: #64748B;">Completed</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm text-center" style="border-radius: 12px;">
+            <div class="card-body p-3">
+                <div style="font-size: 1.5rem; font-weight: 700; color: #EF4444;">{{ order_stats.cancelled_orders|default:0 }}</div>
+                <small style="color: #64748B;">Cancelled</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Tabs -->
+<div class="mb-4">
+    <div class="d-flex flex-wrap gap-2">
+        <a href="?type=" class="btn btn-sm {% if not type_filter %}btn-primary{% else %}btn-outline-primary{% endif %}" 
+           style="border-radius: 20px; {% if not type_filter %}background: #0D9488; border-color: #0D9488;{% endif %}">
+            All Orders
+        </a>
+        <a href="?type=buying" class="btn btn-sm {% if type_filter == 'buying' %}btn-primary{% else %}btn-outline-primary{% endif %}" 
+           style="border-radius: 20px; {% if type_filter == 'buying' %}background: #0D9488; border-color: #0D9488;{% endif %}">
+            <i class="fas fa-shopping-cart me-1"></i>Buying
+        </a>
+        <a href="?type=selling" class="btn btn-sm {% if type_filter == 'selling' %}btn-primary{% else %}btn-outline-primary{% endif %}" 
+           style="border-radius: 20px; {% if type_filter == 'selling' %}background: #0D9488; border-color: #0D9488;{% endif %}">
+            <i class="fas fa-store me-1"></i>Selling
+        </a>
+        <div class="vr mx-2 d-none d-md-block"></div>
+        <a href="?status=PENDING" class="btn btn-sm {% if active_filter == 'PENDING' %}btn-warning{% else %}btn-outline-warning{% endif %}" 
+           style="border-radius: 20px;">
+            Pending
+        </a>
+        <a href="?status=CONFIRMED" class="btn btn-sm {% if active_filter == 'CONFIRMED' %}btn-info{% else %}btn-outline-info{% endif %}" 
+           style="border-radius: 20px;">
+            Confirmed
+        </a>
+        <a href="?status=DELIVERED" class="btn btn-sm {% if active_filter == 'DELIVERED' %}btn-primary{% else %}btn-outline-primary{% endif %}" 
+           style="border-radius: 20px;">
+            Delivered
+        </a>
+        <a href="?status=COMPLETED" class="btn btn-sm {% if active_filter == 'COMPLETED' %}btn-success{% else %}btn-outline-success{% endif %}" 
+           style="border-radius: 20px;">
+            Completed
+        </a>
+    </div>
+</div>
+
+<!-- Orders List -->
+<div class="card border-0 shadow-sm" style="border-radius: 16px;">
+    <div class="card-body p-0">
+        {% if orders %}
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>Order #</th>
+                        <th>Type</th>
+                        <th>{{ is_farmer|yesno:'Supplier,Customer' }}</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'orders:order_detail' order.order_number %}" 
+                               style="font-weight: 600; color: #0D9488; text-decoration: none;">
+                                {{ order.order_number }}
+                            </a>
+                        </td>
+                        <td>
+                            <span class="badge" style="background: {% if order.is_input_order %}#DBEAFE; color: #1E40AF;{% else %}#D1FAE5; color: #065F46;{% endif %} font-weight: 500;">
+                                {{ order.get_order_type_display }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if order.buyer == user %}
+                            <span class="text-muted">You</span>
+                            {% else %}
+                            {{ order.buyer.get_full_name|truncatechars:18 }}
+                            {% endif %}
+                        </td>
+                        <td style="font-weight: 600;">TZS {{ order.total_amount|floatformat:0 }}</td>
+                        <td>
+                            {% include 'orders/_status_badge.html' with status=order.status %}
+                        </td>
+                        <td style="font-size: 0.875rem; color: #64748B;">{{ order.created_at|date:"M d, Y" }}</td>
+                        <td>
+                            <a href="{% url 'orders:order_detail' order.order_number %}" 
+                               class="btn btn-sm" style="background: #CCFBF1; color: #0F766E; border-radius: 8px;">
+                                <i class="fas fa-eye me-1"></i>View
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-inbox fa-4x mb-3" style="color: #CBD5E1;"></i>
+            <h5 style="color: #64748B;">No Orders Found</h5>
+            <p style="color: #94A3B8;">
+                {% if active_filter %}
+                No orders match the selected filter.
+                {% else %}
+                You haven't placed or received any orders yet.
+                {% endif %}
+            </p>
+            {% if is_farmer %}
+            <a href="{% url 'products:input_list' %}" class="btn btn-primary btn-sm" style="background: #0D9488; border-color: #0D9488; border-radius: 10px;">
+                <i class="fas fa-shopping-cart me-2"></i>Browse Products
+            </a>
+            {% elif is_business_owner %}
+            <a href="{% url 'products:output_list' %}" class="btn btn-primary btn-sm" style="background: #0D9488; border-color: #0D9488; border-radius: 10px;">
+                <i class="fas fa-shopping-basket me-2"></i>Browse Harvests
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if is_paginated %}
+{% include 'partials/_pagination.html' with page_obj=page_obj %}
+{% endif %}
+{% endblock %}

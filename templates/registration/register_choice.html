@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Choose Registration Type{% endblock %}
+
+{% block content_full %}
+<div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #CCFBF1 0%, #F8FAFC 50%, #FFFFFF 100%); padding: 2rem;">
+    <div class="w-100" style="max-width: 900px;">
+        
+        <!-- Header -->
+        <div class="text-center mb-5">
+            <i class="fas fa-seedling fa-3x mb-3" style="color: #0D9488;"></i>
+            <h1 class="fw-bold mb-2" style="color: #1E293B; font-size: 2rem;">
+                Join AgroTrade Today
+            </h1>
+            <p style="color: #64748B; font-size: 1.125rem; max-width: 600px; margin: 0 auto;">
+                Choose how you want to participate in the agricultural marketplace
+            </p>
+        </div>
+
+        <!-- Registration Options -->
+        <div class="row g-4">
+            <!-- Farmer Option -->
+            <div class="col-md-6">
+                <div class="card border-0 shadow-lg h-100" style="border-radius: 20px; overflow: hidden; transition: transform 0.3s ease, box-shadow 0.3s ease;">
+                    <div class="card-body p-0">
+                        <!-- Card Header -->
+                        <div class="text-center p-4" style="background: linear-gradient(135deg, #0D9488, #14B8A6);">
+                            <div style="width: 80px; height: 80px; background: rgba(255,255,255,0.2); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+                                <i class="fas fa-tractor fa-2x" style="color: #FFFFFF;"></i>
+                            </div>
+                            <h3 class="text-white fw-bold mb-1">Register as Farmer</h3>
+                            <p class="text-white opacity-75 mb-0" style="font-size: 0.9375rem;">
+                                Grow your farming business
+                            </p>
+                        </div>
+                        
+                        <!-- Card Body -->
+                        <div class="p-4">
+                            <ul class="list-unstyled mb-4">
+                                <li class="d-flex align-items-start gap-3 mb-3">
+                                    <i class="fas fa-check-circle mt-1" style="color: #10B981; font-size: 1.25rem;"></i>
+                                    <div>
+                                        <strong style="color: #1E293B;">Buy Agricultural Inputs</strong>
+                                        <p class="mb-0" style="color: #64748B; font-size: 0.875rem;">
+                                            Access quality fertilizers, seeds, pesticides, and equipment from verified suppliers
+                                        </p>
+                                    </div>
+                                </li>
+                                <li class="d-flex align-items-start gap-3 mb-3">
+                                    <i class="fas fa-check-circle mt-1" style="color: #10B981; font-size: 1.25rem;"></i>
+                                    <div>
+                                        <strong style="color: #1E293B;">Sell Your Harvest</strong>
+                                        <p class="mb-0" style="color: #64748B; font-size: 0.875rem;">
+                                            List your agricultural outputs and connect directly with wholesale buyers
+                                        </p>
+                                    </div>
+                                </li>
+                                <li class="d-flex align-items-start gap-3 mb-3">
+                                    <i class="fas fa-check-circle mt-1" style="color: #10B981; font-size: 1.25rem;"></i>
+                                    <div>
+                                        <strong style="color: #1E293B;">Track Your Growth</strong>
+                                        <p class="mb-0" style="color: #64748B; font-size: 0.875rem;">
+                                            Monitor sales, manage orders, and get detailed reports on your farming business
+                                        </p>
+                                    </div>
+                                </li>
+                                <li class="d-flex align-items-start gap-3">
+                                    <i class="fas fa-check-circle mt-1" style="color: #10B981; font-size: 1.25rem;"></i>
+                                    <div>
+                                        <strong style="color: #1E293B;">Free to Join</strong>
+                                        <p class="mb-0" style="color: #64748B; font-size: 0.875rem;">
+                                            No registration fees. Start trading immediately after signing up
+                                        </p>
+                                    </div>
+                                </li>
+                            </ul>
+                            
+                            <a href="{% url 'users:register_farmer' %}" 
+                               class="btn btn-lg w-100 py-3"
+                               style="background: #0D9488; color: #FFFFFF; border-radius: 12px; font-weight: 600; font-size: 1.0625rem; transition: all 0.2s;">
+                                <i class="fas fa-seedling me-2"></i>Register as Farmer
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Business Owner Option -->
+            <div class="col-md-6">
+                <div class="card border-0 shadow-lg h-100" style="border-radius: 20px; overflow: hidden; transition: transform 0.3s ease, box-shadow 0.3s ease;">
+                    <div class="card-body p-0">
+                        <!-- Card Header -->
+                        <div class="text-center p-4" style="background: linear-gradient(135deg, #0F766E, #0D9488);">
+                            <div style="width: 80px; height: 80px; background: rgba(255,255,255,0.2); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+                                <i class="fas fa-building fa-2x" style="color: #FFFFFF;"></i>
+                            </div>
+                            <h3 class="text-white fw-bold mb-1">Register as Business</h3>
+                            <p class="text-white opacity-75 mb-0" style="font-size: 0.9375rem;">
+                                Expand your market reach
+                            </p>
+                        </div>
+                        
+                        <!-- Card Body -->
+                        <div class="p-4">
+                            <ul class="list-unstyled mb-4">
+                                <li class="d-flex align-items-start gap-3 mb-3">
+                                    <i class="fas fa-check-circle mt-1" style="color: #10B981; font-size: 1.25rem;"></i>
+                                    <div>
+                                        <strong style="color: #1E293B;">List Your Products</strong>
+                                        <p class="mb-0" style="color: #64748B; font-size: 0.875rem;">
+                                            Showcase your agricultural inputs to thousands of farmers looking to buy
+                                        </p>
+                                    </div>
+                                </li>
+                                <li class="d-flex align-items-start gap-3 mb-3">
+                                    <i class="fas fa-check-circle mt-1" style="color: #10B981; font-size: 1.25rem;"></i>
+                                    <div>
+                                        <strong style="color: #1E293B;">Source Direct from Farmers</strong>
+                                        <p class="mb-0" style="color: #64748B; font-size: 0.875rem;">
+                                            Buy agricultural outputs directly from producers at competitive prices
+                                        </p>
+                                    </div>
+                                </li>
+                                <li class="d-flex align-items-start gap-3 mb-3">
+                                    <i class="fas fa-check-circle mt-1" style="color: #10B981; font-size: 1.25rem;"></i>
+                                    <div>
+                                        <strong style="color: #1E293B;">Manage Inventory</strong>
+                                        <p class="mb-0" style="color: #64748B; font-size: 0.875rem;">
+                                            Track stock levels, manage orders, and get low-stock alerts automatically
+                                        </p>
+                                    </div>
+                                </li>
+                                <li class="d-flex align-items-start gap-3">
+                                    <i class="fas fa-check-circle mt-1" style="color: #10B981; font-size: 1.25rem;"></i>
+                                    <div>
+                                        <strong style="color: #1E293B;">Business Verification</strong>
+                                        <p class="mb-0" style="color: #64748B; font-size: 0.875rem;">
+                                            Get verified to build trust with farmers and stand out in the marketplace
+                                        </p>
+                                    </div>
+                                </li>
+                            </ul>
+                            
+                            <a href="{% url 'users:register_business' %}" 
+                               class="btn btn-lg w-100 py-3"
+                               style="background: #0F766E; color: #FFFFFF; border-radius: 12px; font-weight: 600; font-size: 1.0625rem; transition: all 0.2s;">
+                                <i class="fas fa-building me-2"></i>Register as Business
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Already have an account -->
+        <div class="text-center mt-5">
+            <p style="color: #64748B; font-size: 1rem;">
+                Already have an account? 
+                <a href="{% url 'users:login' %}" 
+                   style="color: #0D9488; font-weight: 600; text-decoration: none;">
+                    Sign in here
+                </a>
+            </p>
+            <a href="{% url 'core:home' %}" 
+               style="color: #94A3B8; font-size: 0.875rem; text-decoration: none;">
+                <i class="fas fa-arrow-left me-1"></i>Back to Home
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15) !important;
+    }
+    
+    .btn:hover {
+        opacity: 0.95;
+        transform: translateY(-1px);
+    }
+</style>
+{% endblock %}

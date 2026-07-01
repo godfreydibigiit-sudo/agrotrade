@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ profile.user.get_full_name }} - Farmer Profile{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Profile Card -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm" style="border-radius: 16px; overflow: hidden;">
+            <div class="text-center p-4" style="background: linear-gradient(135deg, #0D9488, #14B8A6);">
+                {% if profile.profile_picture %}
+                <img src="{{ profile.profile_picture.url }}" alt="Profile" 
+                     style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 4px solid rgba(255,255,255,0.3);">
+                {% else %}
+                <div style="width: 100px; height: 100px; border-radius: 50%; background: rgba(255,255,255,0.2); display: inline-flex; align-items: center; justify-content: center; font-size: 2.5rem; font-weight: 700; color: #FFFFFF; border: 4px solid rgba(255,255,255,0.3);">
+                    {{ profile.user.first_name|first|upper }}{{ profile.user.last_name|first|upper }}
+                </div>
+                {% endif %}
+                <h4 class="text-white fw-bold mt-3 mb-1">{{ profile.user.get_full_name }}</h4>
+                <p class="text-white opacity-75 mb-0">
+                    <i class="fas fa-map-marker-alt me-1"></i>{{ profile.user.location|default:'Location not set' }}
+                </p>
+            </div>
+            <div class="card-body p-4">
+                <div class="mb-3">
+                    <small class="text-muted d-block">Email</small>
+                    <strong>{{ profile.user.email }}</strong>
+                </div>
+                <div class="mb-3">
+                    <small class="text-muted d-block">Phone</small>
+                    <strong>{{ profile.user.phone_number|default:'Not set' }}</strong>
+                </div>
+                {% if profile.farm_name %}
+                <div class="mb-3">
+                    <small class="text-muted d-block">Farm Name</small>
+                    <strong>{{ profile.farm_name }}</strong>
+                </div>
+                {% endif %}
+                <div class="mb-3">
+                    <small class="text-muted d-block">Farm Size</small>
+                    <strong>{% if profile.farm_size %}{{ profile.farm_size }} {{ profile.get_farm_size_unit_display }}{% else %}Not set{% endif %}</strong>
+                </div>
+                <div class="mb-3">
+                    <small class="text-muted d-block">Experience</small>
+                    <strong>{{ profile.farming_experience_years }} years</strong>
+                </div>
+                <a href="{% url 'users:farmer_profile_edit' %}" class="btn btn-outline-primary w-100" style="border-radius: 10px;">
+                    <i class="fas fa-edit me-2"></i>Edit Profile
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Activity -->
+    <div class="col-lg-8">
+        <!-- Stats -->
+        <div class="row g-3 mb-4">
+            <div class="col-4">
+                <div class="card border-0 shadow-sm text-center" style="border-radius: 12px;">
+                    <div class="card-body p-3">
+                        <div style="font-size: 1.5rem; font-weight: 700; color: #0D9488;">{{ profile.active_harvests_count }}</div>
+                        <small style="color: #64748B;">Active Listings</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="card border-0 shadow-sm text-center" style="border-radius: 12px;">
+                    <div class="card-body p-3">
+                        <div style="font-size: 1.5rem; font-weight: 700; color: #10B981;">{{ profile.total_sales_count }}</div>
+                        <small style="color: #64748B;">Total Sales</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="card border-0 shadow-sm text-center" style="border-radius: 12px;">
+                    <div class="card-body p-3">
+                        <div style="font-size: 1.5rem; font-weight: 700; color: #F59E0B;">
+                            {% if profile.is_organic_farmer %}🌱{% else %}-{% endif %}
+                        </div>
+                        <small style="color: #64748B;">Organic</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recent Activity -->
+        <div class="card border-0 shadow-sm" style="border-radius: 16px;">
+            <div class="card-header bg-white border-0 p-4">
+                <h6 class="fw-bold mb-0" style="color: #1E293B;">Recent Harvests</h6>
+            </div>
+            <div class="card-body pt-0">
+                {% if active_harvests %}
+                    {% for harvest in active_harvests %}
+                    <div class="d-flex justify-content-between align-items-center py-2 {% if not forloop.last %}border-bottom{% endif %}" style="border-color: #F1F5F9;">
+                        <a href="{% url 'products:output_detail' harvest.slug %}" style="color: #1E293B; text-decoration: none;">
+                            <strong>{{ harvest.crop_name }}</strong>
+                            <small class="d-block text-muted">TZS {{ harvest.price_per_unit|floatformat:0 }}/{{ harvest.get_unit_display }}</small>
+                        </a>
+                        <span class="badge" style="background: #D1FAE5; color: #065F46;">{{ harvest.get_quality_grade_display }}</span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                <p class="text-muted text-center py-3">No active harvests</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

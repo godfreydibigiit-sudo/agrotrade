@@ -1,0 +1,262 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Welcome to AgroTrade{% endblock %}
+
+{% block content_full %}
+<!-- Hero Section -->
+<section class="hero-section" style="background: linear-gradient(135deg, #CCFBF1 0%, #F8FAFC 50%, #FFFFFF 100%); padding: 5rem 0 4rem;">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 mb-5 mb-lg-0">
+                <span class="badge bg-teal-100 text-teal-700 px-3 py-2 mb-3" style="background: #CCFBF1; color: #0F766E; font-weight: 500; font-size: 0.875rem;">
+                    <i class="fas fa-leaf me-2"></i>B2B Agricultural Marketplace
+                </span>
+                <h1 class="display-4 fw-bold mb-4" style="color: #1E293B; line-height: 1.2;">
+                    Connecting Farmers & Businesses
+                    <span style="color: #0D9488;">Directly</span>
+                </h1>
+                <p class="lead mb-4" style="color: #64748B; font-size: 1.125rem;">
+                    Buy agricultural inputs, sell your harvest, and grow your agribusiness. 
+                    The trusted B2B platform for East African agriculture.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{% url 'users:register_choice' %}" class="btn btn-primary btn-lg px-4">
+                        <i class="fas fa-user-plus me-2"></i>Get Started Free
+                    </a>
+                    <a href="{% url 'products:input_list' %}" class="btn btn-outline-primary btn-lg px-4">
+                        <i class="fas fa-store me-2"></i>Browse Marketplace
+                    </a>
+                </div>
+                <div class="d-flex gap-4 mt-4">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="fas fa-check-circle" style="color: #10B981;"></i>
+                        <small style="color: #64748B;">Free Registration</small>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="fas fa-check-circle" style="color: #10B981;"></i>
+                        <small style="color: #64748B;">Secure Transactions</small>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="fas fa-check-circle" style="color: #10B981;"></i>
+                        <small style="color: #64748B;">Verified Businesses</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="position-relative">
+                    <img src="{% static 'images/hero-farming.svg' %}" 
+                         alt="Agricultural Marketplace" 
+                         class="img-fluid"
+                         onerror="this.style.display='none'">
+                    <div class="hero-placeholder" style="background: linear-gradient(135deg, #0D9488, #14B8A6); border-radius: 24px; padding: 3rem; min-height: 400px; display: flex; align-items: center; justify-content: center;">
+                        <div class="text-center text-white">
+                            <i class="fas fa-tractor fa-5x mb-3 opacity-50"></i>
+                            <h3 class="text-white">AgroTrade Platform</h3>
+                            <p class="opacity-75">Empowering Agriculture</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="py-5" style="background: #FFFFFF;">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-6 col-lg-3">
+                <div class="text-center p-4">
+                    <div style="font-size: 2.5rem; font-weight: 800; color: #0D9488;">
+                        {{ total_farmers|default:'500' }}+
+                    </div>
+                    <div style="color: #64748B; font-weight: 500;">Registered Farmers</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="text-center p-4">
+                    <div style="font-size: 2.5rem; font-weight: 800; color: #0D9488;">
+                        {{ total_businesses|default:'200' }}+
+                    </div>
+                    <div style="color: #64748B; font-weight: 500;">Verified Businesses</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="text-center p-4">
+                    <div style="font-size: 2.5rem; font-weight: 800; color: #0D9488;">
+                        {{ total_products|default:'1,000' }}+
+                    </div>
+                    <div style="color: #64748B; font-weight: 500;">Products Listed</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="text-center p-4">
+                    <div style="font-size: 2.5rem; font-weight: 800; color: #0D9488;">
+                        5,000+
+                    </div>
+                    <div style="color: #64748B; font-weight: 500;">Successful Trades</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="py-5" style="background: #F8FAFC;">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold mb-3" style="color: #1E293B;">How AgroTrade Works</h2>
+            <p class="text-muted mx-auto" style="max-width: 600px;">
+                A simple three-step process to connect farmers and businesses
+            </p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100" style="border-radius: 16px;">
+                    <div class="card-body text-center p-4">
+                        <div class="mb-4" style="width: 72px; height: 72px; background: #CCFBF1; border-radius: 20px; display: inline-flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-user-plus fa-2x" style="color: #0D9488;"></i>
+                        </div>
+                        <h5 class="fw-bold mb-3" style="color: #1E293B;">1. Register</h5>
+                        <p style="color: #64748B;">
+                            Create your free account as a Farmer or Business Owner. 
+                            Complete your profile and get verified.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100" style="border-radius: 16px;">
+                    <div class="card-body text-center p-4">
+                        <div class="mb-4" style="width: 72px; height: 72px; background: #CCFBF1; border-radius: 20px; display: inline-flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-handshake fa-2x" style="color: #0D9488;"></i>
+                        </div>
+                        <h5 class="fw-bold mb-3" style="color: #1E293B;">2. Connect</h5>
+                        <p style="color: #64748B;">
+                            Browse products, find the best deals, and place orders. 
+                            Communicate directly with verified partners.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100" style="border-radius: 16px;">
+                    <div class="card-body text-center p-4">
+                        <div class="mb-4" style="width: 72px; height: 72px; background: #CCFBF1; border-radius: 20px; display: inline-flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-check-double fa-2x" style="color: #0D9488;"></i>
+                        </div>
+                        <h5 class="fw-bold mb-3" style="color: #1E293B;">3. Trade</h5>
+                        <p style="color: #64748B;">
+                            Complete secure transactions, track deliveries, 
+                            and build your trading history for better opportunities.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features -->
+<section class="py-5" style="background: #FFFFFF;">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 mb-4 mb-lg-0">
+                <h2 class="fw-bold mb-4" style="color: #1E293B;">
+                    Everything You Need to Grow Your Agribusiness
+                </h2>
+                <div class="d-flex gap-3 mb-4">
+                    <div style="min-width: 48px; height: 48px; background: #CCFBF1; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-shopping-cart" style="color: #0D9488;"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-1" style="color: #1E293B;">Buy Agricultural Inputs</h6>
+                        <p style="color: #64748B; font-size: 0.9375rem;">
+                            Access fertilizers, seeds, pesticides, and equipment from verified suppliers at competitive prices.
+                        </p>
+                    </div>
+                </div>
+                <div class="d-flex gap-3 mb-4">
+                    <div style="min-width: 48px; height: 48px; background: #CCFBF1; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-tractor" style="color: #0D9488;"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-1" style="color: #1E293B;">Sell Your Harvest</h6>
+                        <p style="color: #64748B; font-size: 0.9375rem;">
+                            List your agricultural outputs and connect directly with wholesale buyers. Get fair prices for your produce.
+                        </p>
+                    </div>
+                </div>
+                <div class="d-flex gap-3">
+                    <div style="min-width: 48px; height: 48px; background: #CCFBF1; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-chart-line" style="color: #0D9488;"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-1" style="color: #1E293B;">Track & Grow</h6>
+                        <p style="color: #64748B; font-size: 0.9375rem;">
+                            Monitor your transactions, generate reports, and make data-driven decisions for your agribusiness.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div style="background: #F8FAFC; border-radius: 24px; padding: 2rem;">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="bg-white p-3 rounded-3 shadow-sm">
+                                <i class="fas fa-shield-alt fa-2x mb-2" style="color: #0D9488;"></i>
+                                <h6 class="fw-bold">Verified Sellers</h6>
+                                <small class="text-muted">Business license verification</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="bg-white p-3 rounded-3 shadow-sm">
+                                <i class="fas fa-bell fa-2x mb-2" style="color: #0D9488;"></i>
+                                <h6 class="fw-bold">Real-time Alerts</h6>
+                                <small class="text-muted">Order & payment notifications</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="bg-white p-3 rounded-3 shadow-sm">
+                                <i class="fas fa-file-invoice fa-2x mb-2" style="color: #0D9488;"></i>
+                                <h6 class="fw-bold">Reports</h6>
+                                <small class="text-muted">Sales & purchase analytics</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="bg-white p-3 rounded-3 shadow-sm">
+                                <i class="fas fa-headset fa-2x mb-2" style="color: #0D9488;"></i>
+                                <h6 class="fw-bold">Support</h6>
+                                <small class="text-muted">Dedicated help center</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-5" style="background: linear-gradient(135deg, #0D9488 0%, #0F766E 100%);">
+    <div class="container text-center">
+        <h2 class="fw-bold mb-3 text-white">Ready to Transform Your Agribusiness?</h2>
+        <p class="mb-4 text-white opacity-90 mx-auto" style="max-width: 600px;">
+            Join thousands of farmers and businesses already trading on AgroTrade. 
+            Sign up today and start growing!
+        </p>
+        <div class="d-flex justify-content-center gap-3">
+            <a href="{% url 'users:register_farmer' %}" class="btn btn-light btn-lg px-4">
+                <i class="fas fa-seedling me-2"></i>Register as Farmer
+            </a>
+            <a href="{% url 'users:register_business' %}" class="btn btn-outline-light btn-lg px-4">
+                <i class="fas fa-building me-2"></i>Register as Business
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

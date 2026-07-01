@@ -1,0 +1,275 @@
+"""
+Views for Product and Harvest management.
+"""
+
+from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db.models import Q, Count
+from django.shortcuts import render, get_object_or_404, redirect
+from django.urls import reverse_lazy, reverse
+from django.views.generic import (
+    ListView, DetailView, CreateView, UpdateView, DeleteView,
+)
+from django.core.paginator import Paginator
+
+from apps.core.mixins import (
+    FarmerRequiredMixin,
+    BusinessOwnerRequiredMixin,
+    SuccessMessageMixin,
+    BaseAppMixin,
+)
+from apps.core.utils import get_paginated_objects
+from apps.products.models import Product, Harvest, Category
+from apps.products.forms import ProductForm, HarvestForm
+from apps.products.filters import ProductFilter, HarvestFilter
+
+
+# =============================================================================
+# PRODUCT (INPUT) VIEWS
+# =============================================================================
+
+class ProductListView(ListView):
+    """Public listing of all available agricultural inputs."""
+    model = Product
+    template_name = 'products/input_list.html'
+    context_object_name = 'products'
+    paginate_by = 12
+    
+    def get_queryset(self):
+        queryset = Product.objects.available().select_related(
+            'category', 'business_owner__business_profile'
+        )
+        
+        # Apply filters
+        self.filter = ProductFilter(self.request.GET, queryset=queryset)
+        return self.filter.qs
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['filter'] = self.filter
+        context['categories'] = Category.objects.filter(
+            category_type='INPUT', is_active=True
+        )
+        context['page_title'] = 'Agricultural Inputs Marketplace'
+        return context
+
+
+class ProductDetailView(DetailView):
+    """Detailed view of a single product."""
+    model = Product
+    template_name = 'products/input_detail.html'
+    context_object_name = 'product'
+    
+    def get_queryset(self):
+        return Product.objects.select_related(
+            'category', 'business_owner__business_profile'
+        ).all()
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        # Related products from same business
+        context['related_products'] = Product.objects.filter(
+            business_owner=self.object.business_owner,
+            is_available=True
+        ).exclude(pk=self.object.pk)[:4]
+        context['page_title'] = self.object.name
+        return context
+
+
+class ProductCreateView(BusinessOwnerRequiredMixin, SuccessMessageMixin, CreateView):
+    """Create a new agricultural input product."""
+    model = Product
+    form_class = ProductForm
+    template_name = 'products/input_form.html'
+    success_message = 'Product listed successfully!'
+    
+    def form_valid(self, form):
+        form.instance.business_owner = self.request.user
+        return super().form_valid(form)
+    
+    def get_success_url(self):
+        return reverse('products:input_detail', kwargs={'slug': self.object.slug})
+
+
+class ProductUpdateView(BusinessOwnerRequiredMixin, SuccessMessageMixin, UpdateView):
+    """Update an existing product."""
+    model = Product
+    form_class = ProductForm
+    template_name = 'products/input_form.html'
+    success_message = 'Product updated successfully!'
+    
+    def get_queryset(self):
+        """Ensure business owner can only update their own products."""
+        return Product.objects.filter(business_owner=self.request.user)
+    
+    def get_success_url(self):
+        return reverse('products:input_detail', kwargs={'slug': self.object.slug})
+
+
+class ProductDeleteView(BusinessOwnerRequiredMixin, DeleteView):
+    """Delete a product."""
+    model = Product
+    template_name = 'products/input_confirm_delete.html'
+    success_url = reverse_lazy('products:my_inventory')
+    success_message = 'Product deleted successfully!'
+    
+    def get_queryset(self):
+        return Product.objects.filter(business_owner=self.request.user)
+    
+    def delete(self, request, *args, **kwargs):
+        messages.success(request, self.success_message)
+        return super().delete(request, *args, **kwargs)
+
+
+class MyInventoryView(BusinessOwnerRequiredMixin, ListView):
+    """Business owner's inventory management."""
+    model = Product
+    template_name = 'products/inventory_list.html'
+    context_object_name = 'products'
+    paginate_by = 20
+    
+    def get_queryset(self):
+        return Product.objects.filter(
+            business_owner=self.request.user, is_active=True
+        ).select_related('category').order_by('-created_at')
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['total_products'] = self.get_queryset().count()
+        context['out_of_stock'] = self.get_queryset().filter(stock_quantity=0).count()
+        context['low_stock'] = self.get_queryset().filter(
+            stock_quantity__gt=0, stock_quantity__lte=10
+        ).count()
+        return context
+
+
+class ProductListByCategoryView(ListView):
+    """List products filtered by category."""
+    model = Product
+    template_name = 'products/input_list.html'
+    context_object_name = 'products'
+    paginate_by = 12
+    
+    def get_queryset(self):
+        self.category = get_object_or_404(Category, slug=self.kwargs['slug'])
+        return Product.objects.available().filter(category=self.category)
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['category'] = self.category
+        context['categories'] = Category.objects.filter(category_type='INPUT')
+        context['page_title'] = f'{self.category.name} - Agricultural Inputs'
+        return context
+
+
+# =============================================================================
+# HARVEST (OUTPUT) VIEWS
+# =============================================================================
+
+class HarvestListView(ListView):
+    """Public listing of all available agricultural outputs."""
+    model = Harvest
+    template_name = 'products/harvest_list.html'
+    context_object_name = 'harvests'
+    paginate_by = 12
+    
+    def get_queryset(self):
+        queryset = Harvest.objects.available().select_related(
+            'category', 'farmer__farmer_profile'
+        )
+        self.filter = HarvestFilter(self.request.GET, queryset=queryset)
+        return self.filter.qs
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['filter'] = self.filter
+        context['categories'] = Category.objects.filter(
+            category_type='OUTPUT', is_active=True
+        )
+        context['page_title'] = 'Agricultural Outputs Marketplace'
+        return context
+
+
+class HarvestDetailView(DetailView):
+    """Detailed view of a single harvest."""
+    model = Harvest
+    template_name = 'products/harvest_detail.html'
+    context_object_name = 'harvest'
+    
+    def get_queryset(self):
+        return Harvest.objects.select_related(
+            'category', 'farmer__farmer_profile'
+        ).all()
+
+
+class HarvestCreateView(FarmerRequiredMixin, SuccessMessageMixin, CreateView):
+    """List a new harvest for sale."""
+    model = Harvest
+    form_class = HarvestForm
+    template_name = 'products/harvest_form.html'
+    success_message = 'Harvest listed successfully!'
+    
+    def form_valid(self, form):
+        form.instance.farmer = self.request.user
+        return super().form_valid(form)
+    
+    def get_success_url(self):
+        return reverse('products:output_detail', kwargs={'slug': self.object.slug})
+
+
+class HarvestUpdateView(FarmerRequiredMixin, SuccessMessageMixin, UpdateView):
+    """Update an existing harvest listing."""
+    model = Harvest
+    form_class = HarvestForm
+    template_name = 'products/harvest_form.html'
+    success_message = 'Harvest updated successfully!'
+    
+    def get_queryset(self):
+        return Harvest.objects.filter(farmer=self.request.user)
+
+
+class HarvestDeleteView(FarmerRequiredMixin, DeleteView):
+    """Delete a harvest listing."""
+    model = Harvest
+    template_name = 'products/harvest_confirm_delete.html'
+    success_url = reverse_lazy('core:farmer_dashboard')
+    success_message = 'Harvest listing removed!'
+    
+    def get_queryset(self):
+        return Harvest.objects.filter(farmer=self.request.user)
+    
+    def delete(self, request, *args, **kwargs):
+        messages.success(request, self.success_message)
+        return super().delete(request, *args, **kwargs)
+
+
+class MyHarvestsView(FarmerRequiredMixin, ListView):
+    """Farmer's harvest listings."""
+    model = Harvest
+    template_name = 'products/my_harvests.html'
+    context_object_name = 'harvests'
+    paginate_by = 20
+    
+    def get_queryset(self):
+        return Harvest.objects.filter(
+            farmer=self.request.user, is_active=True
+        ).select_related('category').order_by('-created_at')
+
+
+class HarvestListByCategoryView(ListView):
+    """List harvests filtered by category."""
+    model = Harvest
+    template_name = 'products/harvest_list.html'
+    context_object_name = 'harvests'
+    paginate_by = 12
+    
+    def get_queryset(self):
+        self.category = get_object_or_404(Category, slug=self.kwargs['slug'])
+        return Harvest.objects.available().filter(category=self.category)
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['category'] = self.category
+        context['categories'] = Category.objects.filter(category_type='OUTPUT')
+        context['page_title'] = f'{self.category.name} - Agricultural Outputs'
+        return context

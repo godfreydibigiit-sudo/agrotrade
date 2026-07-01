@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Cancel Order {{ order.order_number }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm text-center" style="border-radius: 16px; overflow: hidden;">
+            <div class="p-4" style="background: #FEE2E2;">
+                <i class="fas fa-exclamation-triangle fa-3x mb-3" style="color: #EF4444;"></i>
+                <h5 class="fw-bold" style="color: #991B1B;">Cancel Order</h5>
+                <p class="mb-0" style="color: #991B1B;">Order #{{ order.order_number }}</p>
+            </div>
+            
+            <div class="card-body p-4">
+                <p style="color: #64748B; font-size: 0.9375rem;">
+                    Are you sure you want to cancel this order? This action cannot be undone.
+                </p>
+                
+                <div class="mb-4 p-3" style="background: #F8FAFC; border-radius: 12px; text-align: left;">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span style="color: #64748B;">Amount:</span>
+                        <strong>TZS {{ order.total_amount|floatformat:0 }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span style="color: #64748B;">Items:</span>
+                        <strong>{{ order.total_items }}</strong>
+                    </div>
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-4 text-start">
+                        <label class="form-label fw-medium">Cancellation Reason</label>
+                        <textarea name="reason" class="form-control" rows="3" 
+                                  placeholder="Please provide a reason for cancellation..."
+                                  style="border-radius: 10px; border-color: #E2E8F0;" required></textarea>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger flex-grow-1" style="border-radius: 10px;">
+                            <i class="fas fa-times me-2"></i>Confirm Cancellation
+                        </button>
+                        <a href="{% url 'orders:order_detail' order.order_number %}" 
+                           class="btn btn-outline-secondary" style="border-radius: 10px;">
+                            Go Back
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

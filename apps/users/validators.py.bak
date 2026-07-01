@@ -1,0 +1,148 @@
+"""
+Custom validators for user-related fields.
+
+These validators ensure data integrity and provide clear
+error messages to users.
+"""
+
+import re
+from django.core.exceptions import ValidationError
+from django.core.validators import RegexValidator
+from django.utils.deconstruct import deconstructible
+
+
+@deconstructible
+class PhoneNumberValidator:
+    """
+    Validates phone numbers for East African format.
+    Accepts formats: +255XXXXXXXXX, 255XXXXXXXXX, 0XXXXXXXXX
+    """
+    
+    def __call__(self, value):
+        # Remove spaces and dashes
+        cleaned = re.sub(r'[\s\-\(\)]', '', value)
+        
+        # Check for valid patterns
+        patterns = [
+            r'^\+255\d{9}$',      # +255XXXXXXXXX
+            r'^255\d{9}$',         # 255XXXXXXXXX
+            r'^0\d{9}$',           # 0XXXXXXXXX
+        ]
+        
+        is_valid = any(re.match(pattern, cleaned) for pattern in patterns)
+        
+        if not is_valid:
+            raise ValidationError(
+                'Enter a valid phone number (e.g., +255XXXXXXXXX, 0XXXXXXXXX).'
+            )
+    
+    def __eq__(self, other):
+        return isinstance(other, PhoneNumberValidator)
+
+
+@deconstructible
+class BusinessLicenseValidator:
+    """
+    Validates business license number format.
+    
+    ACCEPTS MULTIPLE FORMATS:
+    - BLA-123456 (simple format)
+    - BLA-123456-7890 (extended format)
+    - BLA-ABC123 (alphanumeric)
+    - BLA-ABC-12345 (mixed format)
+    - TIN-123456789 (tax ID format)
+    - Any alphanumeric with dashes (minimum 5 characters)
+    """
+    
+    def __call__(self, value):
+        # Remove leading/trailing whitespace
+        cleaned = value.strip().upper()
+        
+        # Minimum length check
+        if len(cleaned) < 5:
+            raise ValidationError(
+                'Business license number is too short. Minimum 5 characters required.'
+            )
+        
+        # Maximum length check
+        if len(cleaned) > 50:
+            raise ValidationError(
+                'Business license number is too long. Maximum 50 characters allowed.'
+            )
+        
+        # ACCEPTED FORMATS:
+        # 1. Alphanumeric with dashes (most common)
+        # 2. Alphanumeric with spaces
+        # 3. Pure alphanumeric
+        
+        # Pattern: allows letters, numbers, dashes, and spaces
+        # Must contain at least one letter or number
+        pattern = r'^[A-Z0-9]([A-Z0-9\-\s]*[A-Z0-9])?$'
+        
+        if not re.match(pattern, cleaned):
+            raise ValidationError(
+                'Enter a valid business license number. '
+                'Use letters, numbers, and dashes (e.g., BLA-123456 or BLA-SFG45-UYUTHS).'
+            )
+    
+    def __eq__(self, other):
+        return isinstance(other, BusinessLicenseValidator)
+
+
+def validate_business_license_file(value):
+    """
+    Validate uploaded business license document.
+    
+    Checks:
+    - File size (max 5MB)
+    - File extension (PDF, JPG, PNG only)
+    """
+    import os
+    
+    # Check file size (5MB limit)
+    max_size = 5 * 1024 * 1024  # 5MB
+    if value.size > max_size:
+        raise ValidationError(
+            f'File size must not exceed 5MB. Your file is {value.size / (1024 * 1024):.1f}MB.'
+        )
+    
+    # Check file extension
+    allowed_extensions = ['.pdf', '.jpg', '.jpeg', '.png']
+    ext = os.path.splitext(value.name)[1].lower()
+    
+    if ext not in allowed_extensions:
+        raise ValidationError(
+            f'Unsupported file type. Allowed types: {", ".join(allowed_extensions)}'
+        )
+
+
+def validate_farm_size(value):
+    """Validate farm size is reasonable."""
+    if value <= 0:
+        raise ValidationError('Farm size must be greater than 0.')
+    
+    if value > 100000:
+        raise ValidationError('Farm size seems unusually large. Please verify.')
+
+
+def validate_crop_list(value):
+    """
+    Validate that crops listed are in the supported crops list.
+    Value can be comma-separated string or list.
+    """
+    from apps.users.constants import COMMON_CROPS
+    
+    if isinstance(value, str):
+        crops = [c.strip() for c in value.split(',') if c.strip()]
+    elif isinstance(value, (list, tuple)):
+        crops = value
+    else:
+        return
+    
+    # Convert to title case for comparison
+    common_crops_lower = [c.lower() for c in COMMON_CROPS]
+    
+    for crop in crops:
+        if crop.lower() not in common_crops_lower:
+            # Warning only, don't block registration
+            pass

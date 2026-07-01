@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Sales Report{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1" style="color: #1E293B;">
+            <i class="fas fa-chart-line me-2" style="color: #0D9488;"></i>Sales Report
+        </h3>
+        <p style="color: #64748B; font-size: 0.9375rem;">
+            {{ report.period }} · Analyze your sales performance
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'reports:export_report' 'sales' %}" class="btn btn-outline-primary btn-sm" style="border-radius: 8px;">
+            <i class="fas fa-download me-1"></i>Export CSV
+        </a>
+    </div>
+</div>
+
+<!-- Date Filter -->
+<div class="card border-0 shadow-sm mb-4" style="border-radius: 16px;">
+    <div class="card-body p-3">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small fw-medium text-muted">Period</label>
+                <select name="period" class="form-select" style="border-radius: 10px;" onchange="this.form.submit()">
+                    <option value="today" {% if period == 'today' %}selected{% endif %}>Today</option>
+                    <option value="this_week" {% if period == 'this_week' %}selected{% endif %}>This Week</option>
+                    <option value="this_month" {% if period == 'this_month' %}selected{% endif %}>This Month</option>
+                    <option value="last_month" {% if period == 'last_month' %}selected{% endif %}>Last Month</option>
+                    <option value="last_30_days" {% if period == 'last_30_days' %}selected{% endif %}>Last 30 Days</option>
+                    <option value="last_90_days" {% if period == 'last_90_days' %}selected{% endif %}>Last 90 Days</option>
+                    <option value="this_year" {% if period == 'this_year' %}selected{% endif %}>This Year</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-medium text-muted">Start Date</label>
+                <input type="date" name="start_date" class="form-control" value="{{ report.start_date|date:'Y-m-d' }}" style="border-radius: 10px;">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-medium text-muted">End Date</label>
+                <input type="date" name="end_date" class="form-control" value="{{ report.end_date|date:'Y-m-d' }}" style="border-radius: 10px;">
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100" style="background: #0D9488; border-color: #0D9488; border-radius: 10px;">
+                    <i class="fas fa-filter me-1"></i>Apply
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-6 col-md-4 col-lg-3">
+        <div class="card border-0 shadow-sm text-center h-100" style="border-radius: 16px;">
+            <div class="card-body p-4">
+                <div style="width: 48px; height: 48px; background: #CCFBF1; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+                    <i class="fas fa-shopping-cart fa-lg" style="color: #0D9488;"></i>
+                </div>
+                <div style="font-size: 1.75rem; font-weight: 700; color: #1E293B;">{{ report.total_sales|default:0 }}</div>
+                <div style="font-size: 0.875rem; color: #64748B; font-weight: 500;">Total Orders</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-3">
+        <div class="card border-0 shadow-sm text-center h-100" style="border-radius: 16px;">
+            <div class="card-body p-4">
+                <div style="width: 48px; height: 48px; background: #D1FAE5; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+                    <i class="fas fa-money-bill-wave fa-lg" style="color: #10B981;"></i>
+                </div>
+                <div style="font-size: 1.5rem; font-weight: 700; color: #0F766E;">{{ report.formatted_revenue|default:'TZS 0' }}</div>
+                <div style="font-size: 0.875rem; color: #64748B; font-weight: 500;">Total Revenue</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-3">
+        <div class="card border-0 shadow-sm text-center h-100" style="border-radius: 16px;">
+            <div class="card-body p-4">
+                <div style="width: 48px; height: 48px; background: #DBEAFE; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+                    <i class="fas fa-calculator fa-lg" style="color: #3B82F6;"></i>
+                </div>
+                <div style="font-size: 1.5rem; font-weight: 700; color: #1E293B;">{{ report.formatted_aov|default:'TZS 0' }}</div>
+                <div style="font-size: 0.875rem; color: #64748B; font-weight: 500;">Avg Order Value</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-3">
+        <div class="card border-0 shadow-sm text-center h-100" style="border-radius: 16px;">
+            <div class="card-body p-4">
+                <div style="width: 48px; height: 48px; background: #FEF3C7; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+                    <i class="fas fa-clock fa-lg" style="color: #F59E0B;"></i>
+                </div>
+                <div style="font-size: 1.75rem; font-weight: 700; color: #1E293B;">{{ report.pending_orders|default:0 }}</div>
+                <div style="font-size: 0.875rem; color: #64748B; font-weight: 500;">Pending Orders</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Revenue Trend -->
+<div class="card border-0 shadow-sm mb-4" style="border-radius: 16px;">
+    <div class="card-header bg-white border-0 p-4">
+        <h6 class="fw-bold mb-0" style="color: #1E293B;">
+            <i class="fas fa-chart-bar me-2" style="color: #0D9488;"></i>Revenue Trend
+        </h6>
+    </div>
+    <div class="card-body">
+        <canvas id="revenueChart" height="300"></canvas>
+    </div>
+</div>
+
+<!-- Revenue Change Indicator -->
+<div class="card border-0 shadow-sm" style="border-radius: 16px;">
+    <div class="card-body p-4 text-center">
+        <h6 class="fw-bold mb-3" style="color: #1E293B;">Period Comparison</h6>
+        <div style="font-size: 3rem; font-weight: 800; color: {% if report.is_revenue_positive %}#10B981{% else %}#EF4444{% endif %};">
+            {% if report.is_revenue_positive %}+{% else %}-{% endif %}{{ report.revenue_change|default:0 }}%
+        </div>
+        <p style="color: #64748B;">
+            {% if report.is_revenue_positive %}Increase{% else %}Decrease{% endif %} from previous period
+        </p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('revenueChart').getContext('2d');
+    const salesData = {{ report.sales_by_month|safe|default:'[]' }};
+    
+    const labels = salesData.map(item => item.period || '');
+    const data = salesData.map(item => item.total || 0);
+    
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Revenue (TZS)',
+                data: data,
+                backgroundColor: 'rgba(13, 148, 136, 0.7)',
+                borderColor: '#0D9488',
+                borderWidth: 1,
+                borderRadius: 8,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return 'TZS ' + value.toLocaleString();
+                        }
+                    }
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

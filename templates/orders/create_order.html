@@ -1,0 +1,260 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Place Order{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <!-- Header -->
+        <div class="mb-4">
+            <a href="{% if product %}{% url 'products:input_detail' product.slug %}{% else %}{% url 'products:output_detail' harvest.slug %}{% endif %}" 
+               class="text-decoration-none" style="color: #64748B; font-size: 0.875rem;">
+                <i class="fas fa-arrow-left me-1"></i>Back to Product
+            </a>
+            <h3 class="fw-bold mt-2 mb-1" style="color: #1E293B;">
+                <i class="fas fa-shopping-cart me-2" style="color: #0D9488;"></i>Place Order
+            </h3>
+            <p style="color: #64748B; font-size: 0.9375rem;">
+                Review the details and place your order
+            </p>
+        </div>
+
+        <!-- Product Summary Card -->
+        <div class="card border-0 shadow-sm mb-4" style="border-radius: 16px;">
+            <div class="card-body p-4">
+                <h6 class="fw-bold mb-3" style="color: #1E293B;">
+                    <i class="fas fa-box me-2" style="color: #0D9488;"></i>
+                    {% if product %}Product Details{% else %}Harvest Details{% endif %}
+                </h6>
+                
+                <div class="d-flex align-items-start gap-3">
+                    <!-- Image -->
+                    <div style="min-width: 80px; height: 80px; background: #F1F5F9; border-radius: 12px; overflow: hidden;">
+                        {% if product and product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                        {% elif harvest and harvest.image %}
+                        <img src="{{ harvest.image.url }}" alt="{{ harvest.crop_name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                        {% else %}
+                        <div class="d-flex align-items-center justify-content-center h-100">
+                            <i class="fas fa-box fa-2x" style="color: #CBD5E1;"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Details -->
+                    <div class="flex-grow-1">
+                        <h5 class="fw-bold mb-1" style="color: #1E293B;">
+                            {% if product %}{{ product.name }}{% else %}{{ harvest.crop_name }}{% endif %}
+                        </h5>
+                        
+                        {% if product %}
+                        <span class="badge mb-2" style="background: #CCFBF1; color: #0F766E;">{{ product.category.name }}</span>
+                        {% if product.brand %}
+                        <small class="d-block text-muted mb-2">Brand: {{ product.brand }}</small>
+                        {% endif %}
+                        {% else %}
+                        <span class="badge mb-2" style="background: #D1FAE5; color: #065F46;">{{ harvest.category.name }}</span>
+                        <span class="badge mb-2 ms-1" style="background: #FEF3C7; color: #92400E;">{{ harvest.get_quality_grade_display }}</span>
+                        {% if harvest.variety %}
+                        <small class="d-block text-muted mb-2">Variety: {{ harvest.variety }}</small>
+                        {% endif %}
+                        {% endif %}
+                        
+                        <!-- Price & Stock -->
+                        <div class="row g-3 mt-2">
+                            <div class="col-6">
+                                <small class="text-muted d-block">Price per Unit</small>
+                                <strong style="font-size: 1.25rem; color: #0F766E;">
+                                    TZS {% if product %}{{ product.price_per_unit|floatformat:0 }}{% else %}{{ harvest.price_per_unit|floatformat:0 }}{% endif %}
+                                </strong>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted d-block">Available Stock</small>
+                                <strong style="color: #1E293B;">
+                                    {% if product %}
+                                    {{ product.stock_quantity }} {{ product.get_unit_display }}
+                                    {% else %}
+                                    {{ harvest.quantity_available }} {{ harvest.get_unit_display }}
+                                    {% endif %}
+                                </strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Seller Info -->
+        <div class="card border-0 shadow-sm mb-4" style="border-radius: 16px;">
+            <div class="card-body p-4">
+                <h6 class="fw-bold mb-3" style="color: #1E293B;">
+                    <i class="fas fa-store me-2" style="color: #0D9488;"></i>Seller Information
+                </h6>
+                <div class="d-flex align-items-center gap-3">
+                    <div style="width: 48px; height: 48px; background: #0D9488; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #FFFFFF; font-weight: 600; font-size: 1.125rem;">
+                        {% if product %}
+                        {{ product.business_owner.business_profile.business_name|first|upper }}
+                        {% else %}
+                        {{ harvest.farmer.first_name|first|upper }}{{ harvest.farmer.last_name|first|upper }}
+                        {% endif %}
+                    </div>
+                    <div>
+                        <strong style="color: #1E293B;">
+                            {% if product %}
+                            {{ product.business_owner.business_profile.business_name }}
+                            {% else %}
+                            {{ harvest.farmer.get_full_name }}
+                            {% endif %}
+                        </strong>
+                        <small class="d-block text-muted">
+                            {% if product and product.business_owner.business_profile.is_verified %}
+                            <i class="fas fa-check-circle me-1" style="color: #10B981;"></i>Verified Supplier
+                            {% endif %}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Form -->
+        <div class="card border-0 shadow-sm" style="border-radius: 16px;">
+            <div class="card-body p-4">
+                <h6 class="fw-bold mb-3" style="color: #1E293B;">
+                    <i class="fas fa-edit me-2" style="color: #0D9488;"></i>Order Details
+                </h6>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    {% if form.errors %}
+                    <div class="alert alert-danger border-0 mb-4" style="background: #FEE2E2; color: #991B1B; border-radius: 10px; font-size: 0.875rem;">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        Please correct the errors below.
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Quantity -->
+                    <div class="mb-4">
+                        <label for="{{ form.quantity.id_for_label }}" class="form-label fw-medium" style="color: #1E293B;">
+                            Quantity ({% if product %}{{ product.get_unit_display }}{% else %}{{ harvest.get_unit_display }}{% endif %})
+                        </label>
+                        <div class="input-group">
+                            <button type="button" class="btn btn-outline-secondary" onclick="decrementQuantity()" style="border-radius: 10px 0 0 10px;">
+                                <i class="fas fa-minus"></i>
+                            </button>
+                            {{ form.quantity }}
+                            <button type="button" class="btn btn-outline-secondary" onclick="incrementQuantity()" style="border-radius: 0 10px 10px 0;">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                        {% if form.quantity.errors %}
+                        <small class="text-danger">{{ form.quantity.errors|striptags }}</small>
+                        {% endif %}
+                        <small class="form-text">
+                            {% if product %}
+                            Minimum: {{ product.min_order_quantity }} | Available: {{ product.stock_quantity }} {{ product.get_unit_display }}
+                            {% else %}
+                            Available: {{ harvest.quantity_available }} {{ harvest.get_unit_display }}
+                            {% endif %}
+                        </small>
+                    </div>
+                    
+                    <!-- Notes -->
+                    <div class="mb-4">
+                        <label for="{{ form.buyer_notes.id_for_label }}" class="form-label fw-medium" style="color: #1E293B;">
+                            Notes (Optional)
+                        </label>
+                        {{ form.buyer_notes }}
+                    </div>
+                    
+                    <!-- Order Summary -->
+                    <div class="mb-4 p-3" style="background: #F8FAFC; border-radius: 12px;" id="order-summary">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span style="color: #64748B;">Unit Price:</span>
+                            <strong>TZS <span id="unit-price">
+                                {% if product %}{{ product.price_per_unit|floatformat:0 }}{% else %}{{ harvest.price_per_unit|floatformat:0 }}{% endif %}
+                            </span></strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span style="color: #64748B;">Quantity:</span>
+                            <strong><span id="display-quantity">1</span> 
+                            {% if product %}{{ product.get_unit_display }}{% else %}{{ harvest.get_unit_display }}{% endif %}</strong>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between">
+                            <span class="fw-bold" style="color: #1E293B;">Total Amount:</span>
+                            <strong style="font-size: 1.25rem; color: #0F766E;">TZS <span id="total-amount">
+                                {% if product %}{{ product.price_per_unit|floatformat:0 }}{% else %}{{ harvest.price_per_unit|floatformat:0 }}{% endif %}
+                            </span></strong>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-lg flex-grow-1" style="background: #0D9488; color: #FFFFFF; border-radius: 12px; font-weight: 600;">
+                            <i class="fas fa-shopping-cart me-2"></i>Place Order
+                        </button>
+                        <a href="{% if product %}{% url 'products:input_detail' product.slug %}{% else %}{% url 'products:output_detail' harvest.slug %}{% endif %}" 
+                           class="btn btn-lg btn-outline-secondary" style="border-radius: 12px;">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const unitPrice = {% if product %}{{ product.price_per_unit }}{% else %}{{ harvest.price_per_unit }}{% endif %};
+    const maxQuantity = {% if product %}{{ product.stock_quantity }}{% else %}{{ harvest.quantity_available|floatformat:'0' }}{% endif %};
+    const minQuantity = {% if product %}{{ product.min_order_quantity }}{% else %}1{% endif %};
+    
+    const quantityInput = document.getElementById('{{ form.quantity.id_for_label }}');
+    const displayQuantity = document.getElementById('display-quantity');
+    const totalAmount = document.getElementById('total-amount');
+    
+    function updateTotal() {
+        const quantity = parseInt(quantityInput.value) || 1;
+        displayQuantity.textContent = quantity;
+        totalAmount.textContent = (unitPrice * quantity).toLocaleString();
+    }
+    
+    function incrementQuantity() {
+        let current = parseInt(quantityInput.value) || 1;
+        if (current < maxQuantity) {
+            quantityInput.value = current + 1;
+            updateTotal();
+        }
+    }
+    
+    function decrementQuantity() {
+        let current = parseInt(quantityInput.value) || 1;
+        if (current > minQuantity) {
+            quantityInput.value = current - 1;
+            updateTotal();
+        }
+    }
+    
+    quantityInput.addEventListener('input', updateTotal);
+    updateTotal();
+</script>
+
+<style>
+    #{{ form.quantity.id_for_label }} {
+        text-align: center;
+        border-radius: 0;
+        border-left: 0;
+        border-right: 0;
+        font-size: 1.125rem;
+        font-weight: 600;
+    }
+    #{{ form.quantity.id_for_label }}:focus {
+        box-shadow: none;
+        border-color: #E2E8F0;
+    }
+</style>
+{% endblock %}
