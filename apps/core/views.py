@@ -17,39 +17,45 @@ from datetime import timedelta
 
 
 class HomeView(TemplateView):
-    """
-    Landing page for AgroTrade.
-    Displays different content for authenticated vs anonymous users.
-    """
+    """Landing page for AgroTrade."""
     template_name = 'core/home.html'
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         
-        # Add stats for the landing page
-        if not self.request.user.is_authenticated:
-            try:
-                from apps.users.models import User
-                from apps.products.models import Product, Harvest
-                
-                context['total_farmers'] = User.objects.filter(
-                    role='FARMER', is_active=True
-                ).count()
-                
-                context['total_businesses'] = User.objects.filter(
-                    role='BUSINESS_OWNER', is_active=True
-                ).count()
-                
-                context['total_products'] = Product.objects.filter(
-                    is_available=True, is_active=True
-                ).count()
-            except Exception:
-                # Gracefully handle if apps aren't migrated yet
-                context['total_farmers'] = 0
-                context['total_businesses'] = 0
-                context['total_products'] = 0
+        try:
+            from apps.users.models import User
+            from apps.products.models import Product, Harvest
+            
+            # Stats
+            context['total_farmers'] = User.objects.filter(role='FARMER', is_active=True).count()
+            context['total_businesses'] = User.objects.filter(role='BUSINESS_OWNER', is_active=True).count()
+            context['total_products'] = Product.objects.filter(is_available=True, is_active=True).count()
+            
+            # Latest Inputs (8 products)
+            context['latest_inputs'] = Product.objects.filter(
+                is_available=True, is_active=True, stock_quantity__gt=0
+            ).select_related('category', 'business_owner__business_profile').order_by('-created_at')[:8]
+            
+            # Latest Harvests (8 products)
+            context['latest_harvests'] = Harvest.objects.filter(
+                is_available=True, is_active=True, quantity_available__gt=0
+            ).select_related('category', 'farmer__farmer_profile').order_by('-created_at')[:8]
+            
+        except Exception:
+            context['total_farmers'] = 0
+            context['total_businesses'] = 0
+            context['total_products'] = 0
+            context['latest_inputs'] = []
+            context['latest_harvests'] = []
         
         return context
+    
+    def get(self, request, *args, **kwargs):
+        """If user is authenticated, redirect to dashboard."""
+        if request.user.is_authenticated:
+            return redirect('core:dashboard')
+        return super().get(request, *args, **kwargs)
 
 
 class AboutView(TemplateView):

@@ -1,59 +1,82 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Welcome to AgroTrade{% endblock %}
+{% block title %}AgroTrade - B2B Agricultural Marketplace{% endblock %}
 
-{% block content_full %}
+{% block content %}
 <!-- Hero Section -->
-<section class="hero-section" style="background: linear-gradient(135deg, #CCFBF1 0%, #F8FAFC 50%, #FFFFFF 100%); padding: 5rem 0 4rem;">
-    <div class="container">
+<section style="background: linear-gradient(160deg, #F0FDF4 0%, #F8FAFC 40%, #FFFFFF 100%); padding: 5rem 0 3rem; position: relative; overflow: hidden;">
+    <!-- Decorative Elements -->
+    <div style="position: absolute; top: -100px; right: -100px; width: 400px; height: 400px; background: radial-gradient(circle, rgba(13,148,136,0.08) 0%, transparent 70%); border-radius: 50%; pointer-events: none;"></div>
+    <div style="position: absolute; bottom: -50px; left: -50px; width: 300px; height: 300px; background: radial-gradient(circle, rgba(16,185,129,0.06) 0%, transparent 70%); border-radius: 50%; pointer-events: none;"></div>
+    
+    <div class="container position-relative">
         <div class="row align-items-center">
             <div class="col-lg-6 mb-5 mb-lg-0">
-                <span class="badge bg-teal-100 text-teal-700 px-3 py-2 mb-3" style="background: #CCFBF1; color: #0F766E; font-weight: 500; font-size: 0.875rem;">
-                    <i class="fas fa-leaf me-2"></i>B2B Agricultural Marketplace
+                <span class="badge px-3 py-2 mb-3" style="background: #CCFBF1; color: #0F766E; font-weight: 600; font-size: 0.8125rem; border-radius: 20px; letter-spacing: 0.02em;">
+                    <i class="fas fa-leaf me-2"></i>B2B AGRICULTURAL MARKETPLACE
                 </span>
-                <h1 class="display-4 fw-bold mb-4" style="color: #1E293B; line-height: 1.2;">
-                    Connecting Farmers & Businesses
-                    <span style="color: #0D9488;">Directly</span>
+                <h1 class="fw-bold mb-4" style="color: #0F172A; font-size: 3.25rem; line-height: 1.15; letter-spacing: -0.02em;">
+                    Connect <span style="color: #0D9488;">Farmers</span> & 
+                    <span style="color: #0F766E;">Businesses</span> 
+                    Directly
                 </h1>
-                <p class="lead mb-4" style="color: #64748B; font-size: 1.125rem;">
-                    Buy agricultural inputs, sell your harvest, and grow your agribusiness. 
-                    The trusted B2B platform for East African agriculture.
+                <p style="color: #64748B; font-size: 1.125rem; line-height: 1.7; max-width: 480px; margin-bottom: 2rem;">
+                    Buy quality agricultural inputs, sell your harvest at competitive prices, 
+                    and grow your agribusiness on East Africa's trusted B2B platform.
                 </p>
-                <div class="d-flex flex-wrap gap-3">
-                    <a href="{% url 'users:register_choice' %}" class="btn btn-primary btn-lg px-4">
-                        <i class="fas fa-user-plus me-2"></i>Get Started Free
+                <div class="d-flex flex-wrap gap-3 mb-4">
+                    <a href="{% url 'users:register_choice' %}" class="btn btn-lg d-flex align-items-center gap-2 px-4 py-3"
+                       style="background: #0F172A; color: #FFFFFF; border-radius: 14px; font-weight: 600; font-size: 0.9375rem; transition: all 0.2s ease;">
+                        <i class="fas fa-rocket"></i>Get Started Free
                     </a>
-                    <a href="{% url 'products:input_list' %}" class="btn btn-outline-primary btn-lg px-4">
-                        <i class="fas fa-store me-2"></i>Browse Marketplace
+                    <a href="#products-section" class="btn btn-lg d-flex align-items-center gap-2 px-4 py-3"
+                       style="background: #FFFFFF; color: #0F172A; border: 2px solid #E2E8F0; border-radius: 14px; font-weight: 600; font-size: 0.9375rem; transition: all 0.2s ease;">
+                        <i class="fas fa-store"></i>Browse Products
                     </a>
                 </div>
-                <div class="d-flex gap-4 mt-4">
+                <div class="d-flex flex-wrap gap-4">
                     <div class="d-flex align-items-center gap-2">
-                        <i class="fas fa-check-circle" style="color: #10B981;"></i>
-                        <small style="color: #64748B;">Free Registration</small>
+                        <div style="width: 20px; height: 20px; background: #D1FAE5; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-check" style="color: #10B981; font-size: 0.5625rem;"></i>
+                        </div>
+                        <small style="color: #64748B; font-weight: 500;">Free Registration</small>
                     </div>
                     <div class="d-flex align-items-center gap-2">
-                        <i class="fas fa-check-circle" style="color: #10B981;"></i>
-                        <small style="color: #64748B;">Secure Transactions</small>
+                        <div style="width: 20px; height: 20px; background: #D1FAE5; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-check" style="color: #10B981; font-size: 0.5625rem;"></i>
+                        </div>
+                        <small style="color: #64748B; font-weight: 500;">Secure Transactions</small>
                     </div>
                     <div class="d-flex align-items-center gap-2">
-                        <i class="fas fa-check-circle" style="color: #10B981;"></i>
-                        <small style="color: #64748B;">Verified Businesses</small>
+                        <div style="width: 20px; height: 20px; background: #D1FAE5; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-check" style="color: #10B981; font-size: 0.5625rem;"></i>
+                        </div>
+                        <small style="color: #64748B; font-weight: 500;">Verified Partners</small>
                     </div>
                 </div>
             </div>
             <div class="col-lg-6">
-                <div class="position-relative">
-                    <img src="{% static 'images/hero-farming.svg' %}" 
-                         alt="Agricultural Marketplace" 
-                         class="img-fluid"
-                         onerror="this.style.display='none'">
-                    <div class="hero-placeholder" style="background: linear-gradient(135deg, #0D9488, #14B8A6); border-radius: 24px; padding: 3rem; min-height: 400px; display: flex; align-items: center; justify-content: center;">
-                        <div class="text-center text-white">
-                            <i class="fas fa-tractor fa-5x mb-3 opacity-50"></i>
-                            <h3 class="text-white">AgroTrade Platform</h3>
-                            <p class="opacity-75">Empowering Agriculture</p>
+                <div style="background: linear-gradient(135deg, #0D9488, #14B8A6); border-radius: 28px; padding: 3rem; position: relative; overflow: hidden;">
+                    <div style="position: absolute; top: -30px; right: -30px; width: 150px; height: 150px; background: rgba(255,255,255,0.06); border-radius: 50%;"></div>
+                    <div style="position: absolute; bottom: -20px; left: 20px; width: 100px; height: 100px; background: rgba(255,255,255,0.04); border-radius: 50%;"></div>
+                    <div class="text-center position-relative">
+                        <i class="fas fa-tractor fa-4x mb-4" style="color: rgba(255,255,255,0.25);"></i>
+                        <h3 class="text-white fw-bold mb-2" style="font-size: 1.5rem;">AgroTrade Platform</h3>
+                        <p class="text-white opacity-75 mb-4">Empowering East African Agriculture</p>
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <div style="background: rgba(255,255,255,0.1); border-radius: 14px; padding: 1rem;">
+                                    <div style="font-size: 1.5rem; font-weight: 700; color: #FFF;">{{ total_farmers|default:'500' }}+</div>
+                                    <small style="color: rgba(255,255,255,0.7);">Farmers</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div style="background: rgba(255,255,255,0.1); border-radius: 14px; padding: 1rem;">
+                                    <div style="font-size: 1.5rem; font-weight: 700; color: #FFF;">{{ total_businesses|default:'200' }}+</div>
+                                    <small style="color: rgba(255,255,255,0.7);">Businesses</small>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -62,40 +85,156 @@
     </div>
 </section>
 
-<!-- Stats Section -->
-<section class="py-5" style="background: #FFFFFF;">
+<!-- Available Products Section -->
+<section id="products-section" class="py-5" style="background: #FFFFFF;">
     <div class="container">
-        <div class="row g-4">
-            <div class="col-6 col-lg-3">
-                <div class="text-center p-4">
-                    <div style="font-size: 2.5rem; font-weight: 800; color: #0D9488;">
-                        {{ total_farmers|default:'500' }}+
-                    </div>
-                    <div style="color: #64748B; font-weight: 500;">Registered Farmers</div>
+        <!-- Section Header -->
+        <div class="d-flex flex-wrap justify-content-between align-items-end mb-4">
+            <div>
+                <span class="badge px-3 py-2 mb-2" style="background: #EEF2FF; color: #6366F1; font-weight: 600; font-size: 0.75rem; border-radius: 20px;">
+                    <i class="fas fa-store me-1"></i>LIVE MARKETPLACE
+                </span>
+                <h2 class="fw-bold mb-1" style="color: #0F172A; font-size: 2rem;">Available Products</h2>
+                <p style="color: #64748B; font-size: 0.9375rem;">Browse the latest listings from verified sellers</p>
+            </div>
+            <div class="d-flex gap-2 mt-2 mt-md-0">
+                <a href="{% url 'products:input_list' %}" class="btn btn-sm d-flex align-items-center gap-1"
+                   style="background: #0F172A; color: #FFF; border-radius: 10px; font-weight: 500; font-size: 0.8125rem;">
+                    All Inputs <i class="fas fa-arrow-right" style="font-size: 0.625rem;"></i>
+                </a>
+                <a href="{% url 'products:output_list' %}" class="btn btn-sm d-flex align-items-center gap-1"
+                   style="background: #FFFFFF; color: #0F172A; border: 1px solid #E2E8F0; border-radius: 10px; font-weight: 500; font-size: 0.8125rem;">
+                    All Outputs <i class="fas fa-arrow-right" style="font-size: 0.625rem;"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Product Tabs -->
+        <ul class="nav nav-pills mb-4" role="tablist" style="gap: 0.5rem;">
+            <li class="nav-item">
+                <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#inputs-tab" type="button"
+                        style="border-radius: 10px; font-size: 0.8125rem; font-weight: 500; padding: 0.5rem 1rem; 
+                               background: #0F172A; color: #FFF;">
+                    <i class="fas fa-box me-1"></i>Agricultural Inputs
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="pill" data-bs-target="#outputs-tab" type="button"
+                        style="border-radius: 10px; font-size: 0.8125rem; font-weight: 500; padding: 0.5rem 1rem; 
+                               color: #64748B; background: #F1F5F9;">
+                    <i class="fas fa-seedling me-1"></i>Agricultural Outputs
+                </button>
+            </li>
+        </ul>
+
+        <!-- Tab Content -->
+        <div class="tab-content">
+            <!-- Inputs Tab -->
+            <div class="tab-pane fade show active" id="inputs-tab">
+                <div class="row g-3">
+                    {% if latest_inputs %}
+                        {% for product in latest_inputs %}
+                        <div class="col-6 col-md-4 col-lg-3">
+                            <div class="card border-0 h-100" style="border-radius: 16px; border: 1px solid #F1F5F9; overflow: hidden; transition: all 0.2s ease; cursor: pointer;"
+                                 onmouseover="this.style.borderColor='#0D9488'; this.style.boxShadow='0 4px 20px rgba(13,148,136,0.08)';"
+                                 onmouseout="this.style.borderColor='#F1F5F9'; this.style.boxShadow='none';"
+                                 onclick="window.location='{% url 'products:input_detail' product.slug %}'">
+                                <div style="height: 160px; background: #F8FAFC; position: relative; overflow: hidden;">
+                                    {% if product.image %}
+                                    <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                    {% else %}
+                                    <div class="d-flex align-items-center justify-content-center h-100">
+                                        <i class="fas fa-box fa-2x" style="color: #CBD5E1;"></i>
+                                    </div>
+                                    {% endif %}
+                                    <span class="position-absolute top-0 end-0 m-2 badge" 
+                                          style="{% if product.stock_quantity > 10 %}background: #D1FAE5; color: #065F46;{% elif product.stock_quantity > 0 %}background: #FEF3C7; color: #92400E;{% else %}background: #FEE2E2; color: #991B1B;{% endif %} font-size: 0.625rem; border-radius: 6px;">
+                                        {% if product.stock_quantity > 10 %}In Stock{% elif product.stock_quantity > 0 %}Low Stock{% else %}Sold Out{% endif %}
+                                    </span>
+                                </div>
+                                <div class="card-body p-3 d-flex flex-column">
+                                    <small style="color: #0D9488; font-size: 0.65rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">{{ product.category.name }}</small>
+                                    <h6 style="color: #0F172A; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.5rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">{{ product.name }}</h6>
+                                    <div class="mt-auto">
+                                        <div style="font-weight: 700; color: #0F766E; font-size: 1rem;">TZS {{ product.price_per_unit|floatformat:0 }}</div>
+                                        <small style="color: #94A3B8; font-size: 0.6875rem;">per {{ product.get_unit_display }} · Min: {{ product.min_order_quantity }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="col-12">
+                            <div class="text-center py-5">
+                                <div style="width: 64px; height: 64px; background: #F1F5F9; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+                                    <i class="fas fa-box-open fa-lg" style="color: #94A3B8;"></i>
+                                </div>
+                                <h6 style="color: #64748B;">No inputs listed yet</h6>
+                                <p style="color: #94A3B8; font-size: 0.875rem;">Be the first to list agricultural inputs!</p>
+                                {% if user.is_authenticated and is_business_owner %}
+                                <a href="{% url 'products:input_add' %}" class="btn btn-sm" style="background: #0F172A; color: #FFF; border-radius: 8px;">
+                                    <i class="fas fa-plus me-1"></i>Add Product
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endif %}
                 </div>
             </div>
-            <div class="col-6 col-lg-3">
-                <div class="text-center p-4">
-                    <div style="font-size: 2.5rem; font-weight: 800; color: #0D9488;">
-                        {{ total_businesses|default:'200' }}+
-                    </div>
-                    <div style="color: #64748B; font-weight: 500;">Verified Businesses</div>
-                </div>
-            </div>
-            <div class="col-6 col-lg-3">
-                <div class="text-center p-4">
-                    <div style="font-size: 2.5rem; font-weight: 800; color: #0D9488;">
-                        {{ total_products|default:'1,000' }}+
-                    </div>
-                    <div style="color: #64748B; font-weight: 500;">Products Listed</div>
-                </div>
-            </div>
-            <div class="col-6 col-lg-3">
-                <div class="text-center p-4">
-                    <div style="font-size: 2.5rem; font-weight: 800; color: #0D9488;">
-                        5,000+
-                    </div>
-                    <div style="color: #64748B; font-weight: 500;">Successful Trades</div>
+
+            <!-- Outputs Tab -->
+            <div class="tab-pane fade" id="outputs-tab">
+                <div class="row g-3">
+                    {% if latest_harvests %}
+                        {% for harvest in latest_harvests %}
+                        <div class="col-6 col-md-4 col-lg-3">
+                            <div class="card border-0 h-100" style="border-radius: 16px; border: 1px solid #F1F5F9; overflow: hidden; transition: all 0.2s ease; cursor: pointer;"
+                                 onmouseover="this.style.borderColor='#10B981'; this.style.boxShadow='0 4px 20px rgba(16,185,129,0.08)';"
+                                 onmouseout="this.style.borderColor='#F1F5F9'; this.style.boxShadow='none';"
+                                 onclick="window.location='{% url 'products:output_detail' harvest.slug %}'">
+                                <div style="height: 160px; background: #F8FAFC; position: relative; overflow: hidden;">
+                                    {% if harvest.image %}
+                                    <img src="{{ harvest.image.url }}" alt="{{ harvest.crop_name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                    {% else %}
+                                    <div class="d-flex align-items-center justify-content-center h-100">
+                                        <i class="fas fa-seedling fa-2x" style="color: #CBD5E1;"></i>
+                                    </div>
+                                    {% endif %}
+                                    <span class="position-absolute top-0 end-0 m-2 badge" 
+                                          style="{% if harvest.quality_grade == 'PREMIUM' %}background: #FEF3C7; color: #92400E;{% elif harvest.quality_grade == 'GRADE_A' %}background: #D1FAE5; color: #065F46;{% else %}background: #F1F5F9; color: #475569;{% endif %} font-size: 0.625rem; border-radius: 6px;">
+                                        {{ harvest.get_quality_grade_display }}
+                                    </span>
+                                </div>
+                                <div class="card-body p-3 d-flex flex-column">
+                                    <small style="color: #10B981; font-size: 0.65rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">{{ harvest.category.name }}</small>
+                                    <h6 style="color: #0F172A; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.5rem;">{{ harvest.crop_name }}</h6>
+                                    {% if harvest.variety %}
+                                    <small style="color: #94A3B8; font-size: 0.6875rem;">{{ harvest.variety }}</small>
+                                    {% endif %}
+                                    <div class="mt-auto">
+                                        <div style="font-weight: 700; color: #0F766E; font-size: 1rem;">TZS {{ harvest.price_per_unit|floatformat:0 }}</div>
+                                        <small style="color: #94A3B8; font-size: 0.6875rem;">{{ harvest.quantity_available }} {{ harvest.get_unit_display }} available</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="col-12">
+                            <div class="text-center py-5">
+                                <div style="width: 64px; height: 64px; background: #F1F5F9; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+                                    <i class="fas fa-seedling fa-lg" style="color: #94A3B8;"></i>
+                                </div>
+                                <h6 style="color: #64748B;">No harvests listed yet</h6>
+                                <p style="color: #94A3B8; font-size: 0.875rem;">Be the first to list your harvest!</p>
+                                {% if user.is_authenticated and is_farmer %}
+                                <a href="{% url 'products:output_add' %}" class="btn btn-sm" style="background: #0F172A; color: #FFF; border-radius: 8px;">
+                                    <i class="fas fa-plus me-1"></i>List Harvest
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -106,135 +245,37 @@
 <section class="py-5" style="background: #F8FAFC;">
     <div class="container">
         <div class="text-center mb-5">
-            <h2 class="fw-bold mb-3" style="color: #1E293B;">How AgroTrade Works</h2>
-            <p class="text-muted mx-auto" style="max-width: 600px;">
-                A simple three-step process to connect farmers and businesses
-            </p>
+            <span class="badge px-3 py-2 mb-2" style="background: #EEF2FF; color: #6366F1; font-weight: 600; font-size: 0.75rem; border-radius: 20px;">SIMPLE PROCESS</span>
+            <h2 class="fw-bold mb-2" style="color: #0F172A; font-size: 2rem;">How AgroTrade Works</h2>
+            <p style="color: #64748B; max-width: 500px; margin: 0 auto;">Three simple steps to start trading</p>
         </div>
         
         <div class="row g-4">
             <div class="col-md-4">
-                <div class="card border-0 shadow-sm h-100" style="border-radius: 16px;">
-                    <div class="card-body text-center p-4">
-                        <div class="mb-4" style="width: 72px; height: 72px; background: #CCFBF1; border-radius: 20px; display: inline-flex; align-items: center; justify-content: center;">
-                            <i class="fas fa-user-plus fa-2x" style="color: #0D9488;"></i>
-                        </div>
-                        <h5 class="fw-bold mb-3" style="color: #1E293B;">1. Register</h5>
-                        <p style="color: #64748B;">
-                            Create your free account as a Farmer or Business Owner. 
-                            Complete your profile and get verified.
-                        </p>
+                <div class="card border-0 h-100 text-center" style="border-radius: 20px; background: #FFFFFF; border: 1px solid #F1F5F9; padding: 2rem;">
+                    <div style="width: 64px; height: 64px; background: #EEF2FF; border-radius: 18px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+                        <span style="font-size: 1.5rem; font-weight: 800; color: #6366F1;">1</span>
                     </div>
+                    <h5 class="fw-bold mb-2" style="color: #0F172A;">Register Free</h5>
+                    <p style="color: #64748B; font-size: 0.875rem;">Create your account as a Farmer or Business Owner in minutes.</p>
                 </div>
             </div>
-            
             <div class="col-md-4">
-                <div class="card border-0 shadow-sm h-100" style="border-radius: 16px;">
-                    <div class="card-body text-center p-4">
-                        <div class="mb-4" style="width: 72px; height: 72px; background: #CCFBF1; border-radius: 20px; display: inline-flex; align-items: center; justify-content: center;">
-                            <i class="fas fa-handshake fa-2x" style="color: #0D9488;"></i>
-                        </div>
-                        <h5 class="fw-bold mb-3" style="color: #1E293B;">2. Connect</h5>
-                        <p style="color: #64748B;">
-                            Browse products, find the best deals, and place orders. 
-                            Communicate directly with verified partners.
-                        </p>
+                <div class="card border-0 h-100 text-center" style="border-radius: 20px; background: #FFFFFF; border: 1px solid #F1F5F9; padding: 2rem;">
+                    <div style="width: 64px; height: 64px; background: #ECFDF5; border-radius: 18px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+                        <span style="font-size: 1.5rem; font-weight: 800; color: #10B981;">2</span>
                     </div>
+                    <h5 class="fw-bold mb-2" style="color: #0F172A;">Browse & Connect</h5>
+                    <p style="color: #64748B; font-size: 0.875rem;">Find products, compare prices, and place orders with verified partners.</p>
                 </div>
             </div>
-            
             <div class="col-md-4">
-                <div class="card border-0 shadow-sm h-100" style="border-radius: 16px;">
-                    <div class="card-body text-center p-4">
-                        <div class="mb-4" style="width: 72px; height: 72px; background: #CCFBF1; border-radius: 20px; display: inline-flex; align-items: center; justify-content: center;">
-                            <i class="fas fa-check-double fa-2x" style="color: #0D9488;"></i>
-                        </div>
-                        <h5 class="fw-bold mb-3" style="color: #1E293B;">3. Trade</h5>
-                        <p style="color: #64748B;">
-                            Complete secure transactions, track deliveries, 
-                            and build your trading history for better opportunities.
-                        </p>
+                <div class="card border-0 h-100 text-center" style="border-radius: 20px; background: #FFFFFF; border: 1px solid #F1F5F9; padding: 2rem;">
+                    <div style="width: 64px; height: 64px; background: #FEF3C7; border-radius: 18px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+                        <span style="font-size: 1.5rem; font-weight: 800; color: #F59E0B;">3</span>
                     </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Features -->
-<section class="py-5" style="background: #FFFFFF;">
-    <div class="container">
-        <div class="row align-items-center">
-            <div class="col-lg-6 mb-4 mb-lg-0">
-                <h2 class="fw-bold mb-4" style="color: #1E293B;">
-                    Everything You Need to Grow Your Agribusiness
-                </h2>
-                <div class="d-flex gap-3 mb-4">
-                    <div style="min-width: 48px; height: 48px; background: #CCFBF1; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
-                        <i class="fas fa-shopping-cart" style="color: #0D9488;"></i>
-                    </div>
-                    <div>
-                        <h6 class="fw-bold mb-1" style="color: #1E293B;">Buy Agricultural Inputs</h6>
-                        <p style="color: #64748B; font-size: 0.9375rem;">
-                            Access fertilizers, seeds, pesticides, and equipment from verified suppliers at competitive prices.
-                        </p>
-                    </div>
-                </div>
-                <div class="d-flex gap-3 mb-4">
-                    <div style="min-width: 48px; height: 48px; background: #CCFBF1; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
-                        <i class="fas fa-tractor" style="color: #0D9488;"></i>
-                    </div>
-                    <div>
-                        <h6 class="fw-bold mb-1" style="color: #1E293B;">Sell Your Harvest</h6>
-                        <p style="color: #64748B; font-size: 0.9375rem;">
-                            List your agricultural outputs and connect directly with wholesale buyers. Get fair prices for your produce.
-                        </p>
-                    </div>
-                </div>
-                <div class="d-flex gap-3">
-                    <div style="min-width: 48px; height: 48px; background: #CCFBF1; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
-                        <i class="fas fa-chart-line" style="color: #0D9488;"></i>
-                    </div>
-                    <div>
-                        <h6 class="fw-bold mb-1" style="color: #1E293B;">Track & Grow</h6>
-                        <p style="color: #64748B; font-size: 0.9375rem;">
-                            Monitor your transactions, generate reports, and make data-driven decisions for your agribusiness.
-                        </p>
-                    </div>
-                </div>
-            </div>
-            <div class="col-lg-6">
-                <div style="background: #F8FAFC; border-radius: 24px; padding: 2rem;">
-                    <div class="row g-3">
-                        <div class="col-6">
-                            <div class="bg-white p-3 rounded-3 shadow-sm">
-                                <i class="fas fa-shield-alt fa-2x mb-2" style="color: #0D9488;"></i>
-                                <h6 class="fw-bold">Verified Sellers</h6>
-                                <small class="text-muted">Business license verification</small>
-                            </div>
-                        </div>
-                        <div class="col-6">
-                            <div class="bg-white p-3 rounded-3 shadow-sm">
-                                <i class="fas fa-bell fa-2x mb-2" style="color: #0D9488;"></i>
-                                <h6 class="fw-bold">Real-time Alerts</h6>
-                                <small class="text-muted">Order & payment notifications</small>
-                            </div>
-                        </div>
-                        <div class="col-6">
-                            <div class="bg-white p-3 rounded-3 shadow-sm">
-                                <i class="fas fa-file-invoice fa-2x mb-2" style="color: #0D9488;"></i>
-                                <h6 class="fw-bold">Reports</h6>
-                                <small class="text-muted">Sales & purchase analytics</small>
-                            </div>
-                        </div>
-                        <div class="col-6">
-                            <div class="bg-white p-3 rounded-3 shadow-sm">
-                                <i class="fas fa-headset fa-2x mb-2" style="color: #0D9488;"></i>
-                                <h6 class="fw-bold">Support</h6>
-                                <small class="text-muted">Dedicated help center</small>
-                            </div>
-                        </div>
-                    </div>
+                    <h5 class="fw-bold mb-2" style="color: #0F172A;">Trade & Grow</h5>
+                    <p style="color: #64748B; font-size: 0.875rem;">Complete secure transactions and build your trading history.</p>
                 </div>
             </div>
         </div>
@@ -242,19 +283,21 @@
 </section>
 
 <!-- CTA Section -->
-<section class="py-5" style="background: linear-gradient(135deg, #0D9488 0%, #0F766E 100%);">
-    <div class="container text-center">
-        <h2 class="fw-bold mb-3 text-white">Ready to Transform Your Agribusiness?</h2>
-        <p class="mb-4 text-white opacity-90 mx-auto" style="max-width: 600px;">
-            Join thousands of farmers and businesses already trading on AgroTrade. 
-            Sign up today and start growing!
+<section style="background: #0F172A; padding: 5rem 0; position: relative; overflow: hidden;">
+    <div style="position: absolute; top: -100px; right: -100px; width: 500px; height: 500px; background: radial-gradient(circle, rgba(13,148,136,0.15) 0%, transparent 70%); border-radius: 50%; pointer-events: none;"></div>
+    <div class="container text-center position-relative">
+        <h2 class="fw-bold mb-3 text-white" style="font-size: 2.25rem;">Ready to Transform Your Agribusiness?</h2>
+        <p class="mb-4 mx-auto" style="color: rgba(255,255,255,0.7); max-width: 550px; font-size: 1.0625rem;">
+            Join thousands of farmers and businesses already trading on AgroTrade.
         </p>
-        <div class="d-flex justify-content-center gap-3">
-            <a href="{% url 'users:register_farmer' %}" class="btn btn-light btn-lg px-4">
-                <i class="fas fa-seedling me-2"></i>Register as Farmer
+        <div class="d-flex justify-content-center flex-wrap gap-3">
+            <a href="{% url 'users:register_farmer' %}" class="btn btn-lg px-4 py-3 d-flex align-items-center gap-2"
+               style="background: #FFFFFF; color: #0F172A; border-radius: 14px; font-weight: 600;">
+                <i class="fas fa-seedling"></i>Register as Farmer
             </a>
-            <a href="{% url 'users:register_business' %}" class="btn btn-outline-light btn-lg px-4">
-                <i class="fas fa-building me-2"></i>Register as Business
+            <a href="{% url 'users:register_business' %}" class="btn btn-lg px-4 py-3 d-flex align-items-center gap-2"
+               style="background: transparent; color: #FFFFFF; border: 2px solid rgba(255,255,255,0.3); border-radius: 14px; font-weight: 600;">
+                <i class="fas fa-building"></i>Register as Business
             </a>
         </div>
     </div>

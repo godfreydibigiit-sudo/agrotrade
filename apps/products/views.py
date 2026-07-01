@@ -1,7 +1,6 @@
 """
 Views for Product and Harvest management.
 """
-
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Q, Count
@@ -10,18 +9,14 @@ from django.urls import reverse_lazy, reverse
 from django.views.generic import (
     ListView, DetailView, CreateView, UpdateView, DeleteView,
 )
-from django.core.paginator import Paginator
 
 from apps.core.mixins import (
     FarmerRequiredMixin,
     BusinessOwnerRequiredMixin,
     SuccessMessageMixin,
-    BaseAppMixin,
 )
-from apps.core.utils import get_paginated_objects
 from apps.products.models import Product, Harvest, Category
 from apps.products.forms import ProductForm, HarvestForm
-from apps.products.filters import ProductFilter, HarvestFilter
 
 
 # =============================================================================
@@ -36,21 +31,44 @@ class ProductListView(ListView):
     paginate_by = 12
     
     def get_queryset(self):
-        queryset = Product.objects.available().select_related(
+        """Get available products with optional filters."""
+        queryset = Product.objects.filter(
+            is_active=True
+        ).select_related(
             'category', 'business_owner__business_profile'
-        )
+        ).order_by('-created_at')
         
-        # Apply filters
-        self.filter = ProductFilter(self.request.GET, queryset=queryset)
-        return self.filter.qs
+        # Search filter
+        name = self.request.GET.get('name', '').strip()
+        if name:
+            queryset = queryset.filter(
+                Q(name__icontains=name) |
+                Q(description__icontains=name) |
+                Q(brand__icontains=name)
+            )
+        
+        # Category filter
+        category_id = self.request.GET.get('category')
+        if category_id:
+            queryset = queryset.filter(category_id=category_id)
+        
+        # Price range filter
+        min_price = self.request.GET.get('min_price')
+        max_price = self.request.GET.get('max_price')
+        if min_price:
+            queryset = queryset.filter(price_per_unit__gte=min_price)
+        if max_price:
+            queryset = queryset.filter(price_per_unit__lte=max_price)
+        
+        return queryset
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['filter'] = self.filter
         context['categories'] = Category.objects.filter(
             category_type='INPUT', is_active=True
         )
         context['page_title'] = 'Agricultural Inputs Marketplace'
+        context['total_count'] = self.get_queryset().count()
         return context
 
 
@@ -70,7 +88,8 @@ class ProductDetailView(DetailView):
         # Related products from same business
         context['related_products'] = Product.objects.filter(
             business_owner=self.object.business_owner,
-            is_available=True
+            is_available=True,
+            is_active=True
         ).exclude(pk=self.object.pk)[:4]
         context['page_title'] = self.object.name
         return context
@@ -99,7 +118,6 @@ class ProductUpdateView(BusinessOwnerRequiredMixin, SuccessMessageMixin, UpdateV
     success_message = 'Product updated successfully!'
     
     def get_queryset(self):
-        """Ensure business owner can only update their own products."""
         return Product.objects.filter(business_owner=self.request.user)
     
     def get_success_url(self):
@@ -111,13 +129,12 @@ class ProductDeleteView(BusinessOwnerRequiredMixin, DeleteView):
     model = Product
     template_name = 'products/input_confirm_delete.html'
     success_url = reverse_lazy('products:my_inventory')
-    success_message = 'Product deleted successfully!'
     
     def get_queryset(self):
         return Product.objects.filter(business_owner=self.request.user)
     
     def delete(self, request, *args, **kwargs):
-        messages.success(request, self.success_message)
+        messages.success(request, 'Product deleted successfully!')
         return super().delete(request, *args, **kwargs)
 
 
@@ -135,11 +152,10 @@ class MyInventoryView(BusinessOwnerRequiredMixin, ListView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['total_products'] = self.get_queryset().count()
-        context['out_of_stock'] = self.get_queryset().filter(stock_quantity=0).count()
-        context['low_stock'] = self.get_queryset().filter(
-            stock_quantity__gt=0, stock_quantity__lte=10
-        ).count()
+        products = self.get_queryset()
+        context['total_products'] = products.count()
+        context['out_of_stock'] = products.filter(stock_quantity=0).count()
+        context['low_stock'] = products.filter(stock_quantity__gt=0, stock_quantity__lte=10).count()
         return context
 
 
@@ -151,13 +167,15 @@ class ProductListByCategoryView(ListView):
     paginate_by = 12
     
     def get_queryset(self):
-        self.category = get_object_or_404(Category, slug=self.kwargs['slug'])
-        return Product.objects.available().filter(category=self.category)
+        self.category = get_object_or_404(Category, slug=self.kwargs['slug'], category_type='INPUT')
+        return Product.objects.filter(
+            category=self.category, is_active=True
+        ).select_related('category', 'business_owner__business_profile').order_by('-created_at')
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['category'] = self.category
-        context['categories'] = Category.objects.filter(category_type='INPUT')
+        context['categories'] = Category.objects.filter(category_type='INPUT', is_active=True)
         context['page_title'] = f'{self.category.name} - Agricultural Inputs'
         return context
 
@@ -174,19 +192,49 @@ class HarvestListView(ListView):
     paginate_by = 12
     
     def get_queryset(self):
-        queryset = Harvest.objects.available().select_related(
+        """Get available harvests with optional filters."""
+        queryset = Harvest.objects.filter(
+            is_active=True
+        ).select_related(
             'category', 'farmer__farmer_profile'
-        )
-        self.filter = HarvestFilter(self.request.GET, queryset=queryset)
-        return self.filter.qs
+        ).order_by('-created_at')
+        
+        # Search filter
+        crop_name = self.request.GET.get('crop_name', '').strip()
+        if crop_name:
+            queryset = queryset.filter(
+                Q(crop_name__icontains=crop_name) |
+                Q(description__icontains=crop_name) |
+                Q(variety__icontains=crop_name)
+            )
+        
+        # Category filter
+        category_id = self.request.GET.get('category')
+        if category_id:
+            queryset = queryset.filter(category_id=category_id)
+        
+        # Quality filter
+        quality_grade = self.request.GET.get('quality_grade')
+        if quality_grade:
+            queryset = queryset.filter(quality_grade=quality_grade)
+        
+        # Price range filter
+        min_price = self.request.GET.get('min_price')
+        max_price = self.request.GET.get('max_price')
+        if min_price:
+            queryset = queryset.filter(price_per_unit__gte=min_price)
+        if max_price:
+            queryset = queryset.filter(price_per_unit__lte=max_price)
+        
+        return queryset
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['filter'] = self.filter
         context['categories'] = Category.objects.filter(
             category_type='OUTPUT', is_active=True
         )
         context['page_title'] = 'Agricultural Outputs Marketplace'
+        context['total_count'] = self.get_queryset().count()
         return context
 
 
@@ -200,6 +248,11 @@ class HarvestDetailView(DetailView):
         return Harvest.objects.select_related(
             'category', 'farmer__farmer_profile'
         ).all()
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = self.object.crop_name
+        return context
 
 
 class HarvestCreateView(FarmerRequiredMixin, SuccessMessageMixin, CreateView):
@@ -226,6 +279,9 @@ class HarvestUpdateView(FarmerRequiredMixin, SuccessMessageMixin, UpdateView):
     
     def get_queryset(self):
         return Harvest.objects.filter(farmer=self.request.user)
+    
+    def get_success_url(self):
+        return reverse('products:output_detail', kwargs={'slug': self.object.slug})
 
 
 class HarvestDeleteView(FarmerRequiredMixin, DeleteView):
@@ -233,13 +289,12 @@ class HarvestDeleteView(FarmerRequiredMixin, DeleteView):
     model = Harvest
     template_name = 'products/harvest_confirm_delete.html'
     success_url = reverse_lazy('core:farmer_dashboard')
-    success_message = 'Harvest listing removed!'
     
     def get_queryset(self):
         return Harvest.objects.filter(farmer=self.request.user)
     
     def delete(self, request, *args, **kwargs):
-        messages.success(request, self.success_message)
+        messages.success(request, 'Harvest listing removed!')
         return super().delete(request, *args, **kwargs)
 
 
@@ -254,6 +309,11 @@ class MyHarvestsView(FarmerRequiredMixin, ListView):
         return Harvest.objects.filter(
             farmer=self.request.user, is_active=True
         ).select_related('category').order_by('-created_at')
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'My Harvests'
+        return context
 
 
 class HarvestListByCategoryView(ListView):
@@ -264,12 +324,14 @@ class HarvestListByCategoryView(ListView):
     paginate_by = 12
     
     def get_queryset(self):
-        self.category = get_object_or_404(Category, slug=self.kwargs['slug'])
-        return Harvest.objects.available().filter(category=self.category)
+        self.category = get_object_or_404(Category, slug=self.kwargs['slug'], category_type='OUTPUT')
+        return Harvest.objects.filter(
+            category=self.category, is_active=True
+        ).select_related('category', 'farmer__farmer_profile').order_by('-created_at')
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['category'] = self.category
-        context['categories'] = Category.objects.filter(category_type='OUTPUT')
+        context['categories'] = Category.objects.filter(category_type='OUTPUT', is_active=True)
         context['page_title'] = f'{self.category.name} - Agricultural Outputs'
         return context

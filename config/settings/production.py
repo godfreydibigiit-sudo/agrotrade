@@ -14,7 +14,9 @@ from .base import *
 
 DEBUG = False
 
-ALLOWED_HOSTS = config('ALLOWED_HOSTS', cast=Csv())
+ALLOWED_HOSTS = [
+    "agrotradee.pythonanywhere.com",
+]
 
 # SECURE SETTINGS
 SECURE_SSL_REDIRECT = True
@@ -76,13 +78,13 @@ MEDIA_ROOT = os.getenv('MEDIA_ROOT', BASE_DIR / 'media')
 # EMAIL CONFIGURATION
 # =============================================================================
 
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = config('EMAIL_HOST')
-EMAIL_PORT = config('EMAIL_PORT', cast=int)
-EMAIL_USE_TLS = True
-EMAIL_HOST_USER = config('EMAIL_HOST_USER')
-EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD')
-DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL')
+# EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+# EMAIL_HOST = config('EMAIL_HOST')
+# EMAIL_PORT = config('EMAIL_PORT', cast=int)
+# EMAIL_USE_TLS = True
+# EMAIL_HOST_USER = config('EMAIL_HOST_USER')
+# EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD')
+# DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL')
 
 # =============================================================================
 # LOGGING (Production level)
@@ -103,5 +105,5 @@ LOGGING['loggers']['django']['handlers'].append('mail_admins')
 # ADMIN CONFIGURATION
 # =============================================================================
 
-ADMINS = [('Admin', config('ADMIN_EMAIL'))]
-MANAGERS = ADMINS
+# ADMINS = [('Admin', config('ADMIN_EMAIL'))]
+# MANAGERS = ADMINS
