@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}404 - Page Not Found{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6 text-center">
+            <!-- Error Icon -->
+            <div style="margin-bottom: 2rem;">
+                <div style="width: 120px; height: 120px; background: #FEF3C7; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-map-signs fa-3x" style="color: #F59E0B;"></i>
+                </div>
+            </div>
+            
+            <!-- Error Code -->
+            <h1 style="font-size: 6rem; font-weight: 800; color: #F59E0B; line-height: 1; margin-bottom: 0.5rem;">404</h1>
+            
+            <!-- Message -->
+            <h3 class="fw-bold mb-3" style="color: #1E293B;">Page Not Found</h3>
+            <p class="mb-4" style="color: #64748B; font-size: 1.0625rem; max-width: 450px; margin: 0 auto;">
+                The page you're looking for doesn't exist or has been moved.
+                Check the URL or navigate back to the homepage.
+            </p>
+            
+            <!-- Action Buttons -->
+            <div class="d-flex justify-content-center gap-3">
+                <a href="{% url 'core:home' %}" class="btn btn-lg px-4" 
+                   style="background: #0F172A; color: #FFFFFF; border-radius: 12px; font-weight: 600;">
+                    <i class="fas fa-home me-2"></i>Go Home
+                </a>
+                <button onclick="history.back()" class="btn btn-lg btn-outline-secondary px-4" 
+                   style="border-radius: 12px; font-weight: 600;">
+                    <i class="fas fa-arrow-left me-2"></i>Go Back
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
